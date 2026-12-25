@@ -2,6 +2,8 @@ package fr.glycemie.nuit;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -37,13 +39,16 @@ public class SettingsActivity extends Activity {
     private static final int COLOR_HINT = 0xFF9E9E9E;
     private static final int COLOR_ACCENT = 0xFFFFAB40;
     private static final int COLOR_LINE = 0xFF333333;
-    static final String[] TABS = {"Glycémie", "Seuils", "Heure", "Écran", "Source"};
+    static final String[] TABS = {"Glycémie", "Seuils", "Heure", "Écran", "Widget", "Source"};
+    private static final int TAB_WIDGET = 4;
     private Settings settings;
     private ScrollView scroll;
     private LinearLayout tabs;
     private LinearLayout list;
     private FrameLayout previewFrame;
     private NightLayout preview;
+    private View wallpaper;
+    private View widgetPreview;
     private int tab;
 
     @Override
@@ -53,6 +58,12 @@ public class SettingsActivity extends Activity {
         settings = new Settings(this);
         setBrightness(BRIGHTNESS);
         tab = state == null ? 0 : state.getInt("tab");
+        int widgetId = getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
+        if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            // Ouvert en posant le widget ou en le modifiant : les réglages sont gardés au fur et à mesure.
+            setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId));
+            tab = state == null ? TAB_WIDGET : tab;
+        }
         boolean wide = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         LinearLayout screen = new LinearLayout(this);
         screen.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
@@ -89,6 +100,11 @@ public class SettingsActivity extends Activity {
         border.setCornerRadius(dp(12));
         border.setStroke(dp(1), COLOR_LINE);
         previewFrame.setBackground(border);
+        wallpaper = new View(this);
+        GradientDrawable sky = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF3F6C8F, 0xFFB08968});
+        sky.setCornerRadius(dp(12));
+        wallpaper.setBackground(sky);
+        previewFrame.addView(wallpaper);
         preview = new NightLayout(this);
         previewFrame.addView(preview, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         previewFrame.addOnLayoutChangeListener((view, left, t, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
@@ -127,6 +143,12 @@ public class SettingsActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        GlucoseWidget.updateAll(this);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         build();
@@ -142,7 +164,8 @@ public class SettingsActivity extends Activity {
         tabs.removeAllViews();
         for (int i = 0; i < TABS.length; i++) {
             int index = i;
-            TextView view = text(TABS[i], i == tab ? COLOR_ACCENT : COLOR_HINT, 14);
+            TextView view = text(TABS[i], i == tab ? COLOR_ACCENT : COLOR_HINT, 13);
+            view.setPadding(dp(4), 0, dp(4), 0);
             view.setGravity(Gravity.CENTER);
             view.setSingleLine();
             view.setSelected(i == tab);
@@ -154,7 +177,8 @@ public class SettingsActivity extends Activity {
             View line = new View(this);
             line.setBackgroundColor(i == tab ? COLOR_ACCENT : COLOR_LINE);
             cell.addView(line, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(i == tab ? 2 : 1)));
-            tabs.addView(cell, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1));
+            // Largeur selon le libellé, pour que les six tiennent sur un écran étroit.
+            tabs.addView(cell, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, view.getPaint().measureText(TABS[i]) + dp(8)));
         }
         list.removeAllViews();
         switch (tab) {
@@ -185,6 +209,18 @@ public class SettingsActivity extends Activity {
                         + "La glycémie n'est alors plus visible, même en hypo.\n\nPour protéger l'écran OLED, le fond est en noir absolu, l'affichage se décale chaque minute "
                         + "et le pignon disparaît après 15 secondes. Toucher l'écran pour le revoir.", COLOR_HINT, 14);
                 break;
+            case TAB_WIDGET:
+                addColor("Couleur du fond", "widgetBackground", settings.widgetBackground());
+                addSlider("Transparence du fond", "widgetTransparency", settings.widgetTransparency(), 0, 100, null);
+                addColor("Couleur du texte", "widgetTextColor", settings.widgetTextColor());
+                addSwitch("Couleurs hypo et hyper", "widgetAlertColors", settings.widgetAlertColors());
+                addSwitch("Flèche de tendance", "widgetArrow", settings.widgetArrow());
+                addSwitch("Heure de la mesure", "widgetTime", settings.widgetTime());
+                addRow("Ajouter à l'écran d'accueil", null, view -> addWidget());
+                addText("Sur l'écran d'accueil : appui long, Widgets, Glycémie Nuit.\n\nSur l'écran de verrouillage et l'AOD d'un Samsung récent : appui long sur l'écran "
+                        + "de verrouillage, Widgets, Glycémie Nuit. Samsung y impose la couleur de l'horloge, sans fond. La glycémie y est visible sans déverrouiller.\n\n"
+                        + "Barrée, la valeur a plus de 10 minutes : ne pas s'y fier.", COLOR_HINT, 14);
+                break;
             default:
                 addRow("Application", settings.sourceLabel(), view -> chooseSource());
                 addRow("Comment la configurer", null, view -> showHelp());
@@ -201,11 +237,33 @@ public class SettingsActivity extends Activity {
 
     /** L'écran de nuit en miniature, avec une valeur d'exemple. */
     private void updatePreview() {
+        if (widgetPreview != null) {
+            previewFrame.removeView(widgetPreview);
+            widgetPreview = null;
+        }
+        preview.setVisibility(tab == TAB_WIDGET ? View.GONE : View.VISIBLE);
+        if (tab == TAB_WIDGET) {
+            long now = System.currentTimeMillis();
+            widgetPreview = GlucoseWidget.views(this, settings, new Reading(117, 117, Trend.FLAT, now), now).apply(this, previewFrame);
+            widgetPreview.setClickable(false);
+            previewFrame.addView(widgetPreview, new FrameLayout.LayoutParams(dp(170), dp(84), Gravity.CENTER));
+        }
+        // Fond en dégradé sous le widget, pour juger de sa transparence.
+        wallpaper.setVisibility(tab == TAB_WIDGET ? View.VISIBLE : View.GONE);
         Reading sample = new Reading(117, 117, Trend.FLAT, 0);
         preview.apply(settings);
         preview.setValue(GlucoseFormat.format(sample, settings.unit()), sample.trend.arrow, settings.color());
         preview.clock.setText("22:59");
         preview.fit(previewFrame.getWidth(), previewFrame.getHeight(), settings);
+    }
+
+    private void addWidget() {
+        AppWidgetManager manager = getSystemService(AppWidgetManager.class);
+        if (manager == null || !manager.isRequestPinAppWidgetSupported()
+                || !manager.requestPinAppWidget(new ComponentName(this, GlucoseWidget.class), null, null)) {
+            new AlertDialog.Builder(this).setMessage("Votre écran d'accueil ne permet pas de l'ajouter d'ici. Faire un appui long sur l'écran d'accueil, puis Widgets, Glycémie Nuit.")
+                    .setPositiveButton("Fermer", null).show();
+        }
     }
 
     private void addBlackScreen() {
@@ -238,6 +296,9 @@ public class SettingsActivity extends Activity {
     /** Couleurs de base à toucher, et sélecteur complet dessous ; rien n'est gardé avant « Valider ». */
     private void chooseColor(String title, String key, int color) {
         int[] chosen = {color};
+        boolean widget = key.startsWith("widget");
+        boolean background = key.equals("widgetBackground");
+        int[] palette = widget ? Settings.WIDGET_PALETTE : Settings.PALETTE;
         // En paysage, les couleurs de base vont à gauche du sélecteur, pour tout voir sans défiler.
         boolean wide = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         LinearLayout content = new LinearLayout(this);
@@ -247,14 +308,20 @@ public class SettingsActivity extends Activity {
         basics.setOrientation(LinearLayout.VERTICAL);
         TextView sample = text("117   22:59", color, 28);
         sample.setGravity(Gravity.CENTER);
-        View[] swatches = new View[Settings.PALETTE.length];
+        View[] swatches = new View[palette.length];
         Runnable show = () -> {
-            sample.setTextColor(chosen[0]);
+            if (background) {
+                sample.setTextColor(settings.widgetTextColor());
+                sample.setBackgroundColor(chosen[0]);
+            } else {
+                sample.setTextColor(chosen[0]);
+                sample.setBackgroundColor(widget ? settings.widgetBackground() : Color.BLACK);
+            }
             for (int i = 0; i < swatches.length; i++) {
-                swatches[i].setBackground(circle(Settings.PALETTE[i], Settings.PALETTE[i] == chosen[0]));
+                swatches[i].setBackground(circle(palette[i], palette[i] == chosen[0]));
             }
         };
-        ColorPicker picker = new ColorPicker(this, color, value -> {
+        ColorPicker picker = new ColorPicker(this, color, widget ? 0 : ColorPicker.MIN_VISIBLE, value -> {
             chosen[0] = value;
             show.run();
         });
@@ -265,7 +332,7 @@ public class SettingsActivity extends Activity {
                 line = new LinearLayout(this);
                 basics.addView(line);
             }
-            int value = Settings.PALETTE[i];
+            int value = palette[i];
             swatches[i] = new View(this);
             swatches[i].setContentDescription(String.format("Couleur #%06X", value & 0xFFFFFF));
             swatches[i].setOnClickListener(view -> {

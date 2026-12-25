@@ -10,6 +10,7 @@ Application Android qui affiche en grand, sur fond noir, la glycémie d'une autr
 - **Deux touchers rapides** : écran noir complet.
 - Aucune popup, sauf au premier lancement pour autoriser la lecture des notifications de la source.
 - **Pignon** : réglages de l'affichage et choix de la source.
+- **Widgets** : sur l'écran d'accueil (réglages dans l'onglet « Widget »), et sur l'écran de verrouillage et l'AOD des Samsung récents. Samsung ne documente pas ces derniers, qui n'ont pas encore été essayés sur un vrai téléphone. Une valeur barrée a plus de 10 minutes.
 
 ## Sources
 

@@ -27,7 +27,6 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
     private static final long BRIGHT_DURATION_MS = 15000;
     private static final long MINUTE_MS = 60000;
     private static final long REBIND_EVERY_MS = 300000;
-    private static final long STALE_AFTER_MS = 600000;
     private static final long TICK_MS = 15000;
     private static final long UNCHANGED_AFTER_MS = 1800000;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -159,7 +158,7 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         long now = System.currentTimeMillis();
         boolean needsAccess = needsAccess();
         Reading reading = GlucoseStore.load(this);
-        boolean stale = reading == null || now - reading.time > STALE_AFTER_MS;
+        boolean stale = reading == null || reading.isStale(now);
         if (settings.source().usesNotifications && !needsAccess && stale && now - lastRebind > REBIND_EVERY_MS) {
             lastRebind = now;
             CamApsListener.rebind(this);

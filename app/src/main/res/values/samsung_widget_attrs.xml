@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Attributs lus par leur nom par One UI pour proposer un widget sur l'écran de verrouillage et l'AOD.
+    Samsung ne les documente pas : ils sont repris des widgets de Samsung et d'applications qui les utilisent
+    (iron1050/repdayrise, testé sur One UI 9 ; BenItBuhner/Codex-Meter). Sans effet sur les autres téléphones.
+    widgetSize : 1 = 1x1, 2 = 2x1. widgetStyle : 2 = une seule couleur. targetHost : 2 = verrouillage et AOD, 4 = écran externe.
+-->
+<resources>
+    <attr name="targetHost" format="integer"/>
+    <attr name="widgetSize" format="integer"/>
+    <attr name="widgetStyle" format="integer"/>
+    <attr name="initialLayoutTiny" format="reference"/>
+    <attr name="previewLayoutTiny" format="reference"/>
+    <attr name="initialLayoutSmall" format="reference"/>
+    <attr name="previewLayoutSmall" format="reference"/>
+</resources>

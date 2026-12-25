@@ -1,5 +1,11 @@
 # Versions
 
+## 2.7
+
+- Widget pour l'écran d'accueil : glycémie, flèche de tendance et heure de la mesure, avec couleur et transparence du fond, couleur du texte et flèche au choix (onglet « Widget »).
+- Version pour l'écran de verrouillage et l'AOD des Samsung récents, en 1x1 ou 2x1. Samsung y impose sa couleur.
+- Une valeur de plus de 10 minutes est barrée dans les widgets.
+
 ## 2.6
 
 - Avant de demander l'accès aux notifications, l'application explique ce qu'elle lit et pourquoi. Cette demande s'ouvre seule au premier lancement.

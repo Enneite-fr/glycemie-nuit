@@ -63,5 +63,6 @@ public final class GlucoseStore {
             z = true;
         }
         prefs.edit().putInt("mgdl", reading.mgdl).putFloat("glucose", reading.glucose).putString("trend", reading.trend.name()).putLong("time", reading.time).putLong("since", z ? prefs.getLong("since", reading.time) : reading.time).putLong("camapsTime", j).putString("history", str).apply();
+        GlucoseWidget.updateAll(context);
     }
 }

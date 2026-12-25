@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 0x2000 : catégorie « écran de verrouillage » propre à Samsung, voir values/samsung_widget_attrs.xml. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:description="@string/widget_description"
+    android:initialLayout="@layout/widget_lock_small"
+    android:minWidth="110dp"
+    android:minHeight="40dp"
+    android:previewLayout="@layout/widget_lock_small_preview"
+    android:resizeMode="none"
+    android:targetCellWidth="2"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="0x2000"
+    app:previewLayoutSmall="@layout/widget_lock_small_preview"
+    app:previewLayoutTiny="@layout/widget_lock_tiny_preview"
+    app:targetHost="6"
+    app:widgetSize="3"
+    app:widgetStyle="2"
+    tools:targetApi="31"/>
