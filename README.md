@@ -38,9 +38,6 @@ Pour signer l'APK, créer `keystore.properties` à la racine (non versionné) av
 
 Les tests se lancent sur GitHub à chaque envoi sur `main` et à chaque pull request (onglet Actions, « Tests »).
 
-Pour publier une version :
-
-1. Augmenter `versionCode` et `versionName` dans `app/build.gradle`, et décrire la version dans `CHANGELOG.md`.
-2. Dans l'onglet Actions, ouvrir « Release » et cliquer sur « Run workflow » (ou envoyer un tag `v2.4`).
+Pour publier une version, augmenter `versionCode` et `versionName` dans `app/build.gradle`, la décrire dans `CHANGELOG.md` et envoyer sur `main` : la release est créée automatiquement, avec ces notes. Si la version a déjà une release, rien n'est publié.
 
 L'APK est testé, signé et joint à la release. Il faut pour cela deux secrets dans Settings > Secrets and variables > Actions : `KEYSTORE_BASE64` (le fichier de clé en base64) et `KEYSTORE_PASSWORD`.
