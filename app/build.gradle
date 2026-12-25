@@ -1,0 +1,52 @@
+plugins {
+    id "com.android.application" version "8.13.0"
+}
+
+// Clé de signature : keystore.properties (jamais versionné) avec storeFile, storePassword, keyAlias, keyPassword.
+def signingFile = rootProject.file("keystore.properties")
+def signing = new Properties()
+if (signingFile.exists()) {
+    signingFile.withInputStream { signing.load(it) }
+}
+
+android {
+    namespace "fr.glycemie.nuit"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "fr.glycemie.nuit"
+        minSdk 27
+        targetSdk 36
+        versionCode 3
+        versionName "2.1"
+    }
+
+    signingConfigs {
+        if (signingFile.exists()) {
+            release {
+                storeFile file(signing.storeFile)
+                storePassword signing.storePassword
+                keyAlias signing.keyAlias
+                keyPassword signing.keyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.findByName("release")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    testOptions.unitTests.includeAndroidResources = true
+}
+
+dependencies {
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.robolectric:robolectric:4.16"
+}

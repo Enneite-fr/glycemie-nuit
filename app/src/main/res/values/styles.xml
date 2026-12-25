@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Noir" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:alertDialogTheme">@style/Theme.Noir.Popup</item>
+    </style>
+
+    <!-- Popups : fond noir et texte clair au lieu du gris par défaut, trop lumineux la nuit. -->
+    <style name="Theme.Noir.Popup" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/popup_background</item>
+        <item name="android:colorBackground">@android:color/black</item>
+        <item name="android:textColorPrimary">#FFE0E0E0</item>
+        <item name="android:textColorAlertDialogListItem">#FFE0E0E0</item>
+        <item name="android:colorAccent">#FFFFAB40</item>
+    </style>
+</resources>
