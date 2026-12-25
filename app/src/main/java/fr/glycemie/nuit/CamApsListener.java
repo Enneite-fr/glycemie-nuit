@@ -11,12 +11,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.RemoteViews;
 import android.widget.TextView;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Locale;
 
 public class CamApsListener extends NotificationListenerService {
     private static final String CAMAPS_PREFIX = "com.camdiab.";
@@ -82,7 +79,6 @@ public class CamApsListener extends NotificationListenerService {
             while (it.hasNext()) {
                 reading = reading == null ? NotificationParser.parse((List) it.next(), statusBarNotification.getPackageName()) : reading;
             }
-            GlucoseStore.saveDiagnostic(this, reading, statusBarNotification.getPostTime(), new SimpleDateFormat("dd/MM HH:mm:ss", Locale.FRANCE).format(new Date(statusBarNotification.getPostTime())) + "\n" + statusBarNotification.getPackageName() + "\nVue : " + arrayList.get(0) + "\nTitre et texte : " + arrayList.get(1) + "\nVue étendue : " + arrayList.get(2) + "\nValeur comprise : " + (reading == null ? "aucune" : reading.mgdl + " mg/dL"));
             if (reading != null) {
                 GlucoseStore.saveFromCamAps(this, reading, statusBarNotification.getPostTime());
             }

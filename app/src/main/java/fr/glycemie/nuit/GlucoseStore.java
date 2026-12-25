@@ -55,29 +55,4 @@ public final class GlucoseStore {
         }
         prefs.edit().putInt("mgdl", reading.mgdl).putFloat("glucose", reading.glucose).putString("trend", reading.trend.name()).putLong("time", reading.time).putLong("since", z ? prefs.getLong("since", reading.time) : reading.time).putLong("camapsTime", j).putString("history", str).apply();
     }
-
-    /** Mémorise la dernière notification CamAPS ; reading est null si aucune valeur n'a été comprise. */
-    public static void saveDiagnostic(Context context, Reading reading, long time, String details) {
-        prefs(context).edit()
-                .putString("diagnostic", details)
-                .putLong("diagnosticTime", time)
-                .putInt("diagnosticMgdl", reading == null ? 0 : reading.mgdl)
-                .putFloat("diagnosticGlucose", reading == null ? 0 : reading.glucose)
-                .apply();
-    }
-
-    public static long diagnosticTime(Context context) {
-        return prefs(context).getLong("diagnosticTime", 0L);
-    }
-
-    /** Valeur lue dans la dernière notification CamAPS, ou null si elle n'a pas été comprise. */
-    public static Reading diagnosticReading(Context context) {
-        SharedPreferences prefs = prefs(context);
-        int mgdl = prefs.getInt("diagnosticMgdl", 0);
-        return mgdl <= 0 ? null : new Reading(mgdl, prefs.getFloat("diagnosticGlucose", mgdl), Trend.NONE, diagnosticTime(context));
-    }
-
-    public static String diagnostic(Context context) {
-        return prefs(context).getString("diagnostic", "");
-    }
 }

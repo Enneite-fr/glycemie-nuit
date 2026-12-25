@@ -2,18 +2,21 @@ package fr.glycemie.nuit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
 
 import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.os.SystemClock;
+import android.provider.Settings;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.Arrays;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -29,7 +32,6 @@ import org.robolectric.shadows.ShadowLooper;
 @Config(sdk = 35, qualifiers = "fr-w800dp-h360dp-land-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PopupTest {
-    private static final String RAW = "24/12 22:59:05\ncom.camdiab.fx_alert.mgdl\nVue : [CamAPS FX, Auto mode, On, 117, mg/dL]";
     private MainActivity activity;
 
     @Before
@@ -37,53 +39,35 @@ public class PopupTest {
         activity = Robolectric.buildActivity(MainActivity.class).setup().get();
     }
 
-    private void received(Reading reading, long time) {
-        GlucoseStore.saveDiagnostic(activity, reading, time, RAW);
-    }
-
-    private static Reading mgdl(int value) {
-        return new Reading(value, value, Trend.NONE, 0);
-    }
-
-    @Test
-    public void summaryShowsValueAndAge() {
-        long now = System.currentTimeMillis();
-        received(mgdl(117), now - 3 * 60000);
-        assertTrue(activity.notificationSummary(now).toString().startsWith("117 mg/dL\nReçue il y a 3 min ("));
-        received(new Reading(117, 6.5f, Trend.NONE, 0), now);
-        assertTrue(activity.notificationSummary(now).toString().startsWith("6,5 mmol/L\nReçue à l'instant"));
-        received(mgdl(39), now);
-        assertTrue(activity.notificationSummary(now).toString().startsWith("BAS\n"));
-    }
-
-    @Test
-    public void summaryWithoutValue() {
-        long now = System.currentTimeMillis();
-        assertEquals("Aucune notification de CamAPS reçue pour le moment.", activity.notificationSummary(now).toString());
-        received(mgdl(117), now);
-        received(null, now);
-        assertNull(GlucoseStore.diagnosticReading(activity));
-        assertTrue(activity.notificationSummary(now).toString().startsWith("Glycémie non reconnue"));
-    }
-
-    @Test
-    public void durations() {
-        assertEquals("59 min", MainActivity.formatDuration(59));
-        assertEquals("2 h 05", MainActivity.formatDuration(125));
-        assertEquals("2 j", MainActivity.formatDuration(2 * 1440 + 5));
-    }
-
-    @Test
-    public void popupIsBlackAndBrightensScreen() throws Exception {
-        received(mgdl(117), System.currentTimeMillis() - 3 * 60000);
-        activity.showDiagnostic();
-        assertEquals(0.5f, activity.getWindow().getAttributes().screenBrightness, 0);
-        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
-        assertBlack(render(dialog, "popup"));
-
-        dialog.getButton(DialogInterface.BUTTON_NEUTRAL).performClick();
+    private void touch(long duration) {
+        View root = ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
+        long start = SystemClock.uptimeMillis();
+        root.dispatchTouchEvent(MotionEvent.obtain(start, start, MotionEvent.ACTION_DOWN, 100, 100, 0));
+        ShadowLooper.idleMainLooper(duration, TimeUnit.MILLISECONDS);
+        root.dispatchTouchEvent(MotionEvent.obtain(start, start + duration, MotionEvent.ACTION_UP, 100, 100, 0));
         ShadowLooper.idleMainLooper();
-        assertBlack(render(ShadowAlertDialog.getLatestAlertDialog(), "details"));
+    }
+
+    private void allowAccess() {
+        Settings.Secure.putString(activity.getContentResolver(), "enabled_notification_listeners",
+                CamApsListener.component(activity).flattenToString());
+    }
+
+    @Test
+    public void noPopupOnceAccessIsGranted() {
+        allowAccess();
+        for (long duration : new long[] {50, 2000}) {
+            activity.getWindow().getAttributes().screenBrightness = 0.01f;
+            touch(duration);
+            assertNull(ShadowAlertDialog.getLatestAlertDialog());
+            assertEquals(0.5f, activity.getWindow().getAttributes().screenBrightness, 0);
+        }
+    }
+
+    @Test
+    public void accessPopupIsBlack() throws Exception {
+        touch(50);
+        assertBlack(render(ShadowAlertDialog.getLatestAlertDialog(), "access"));
     }
 
     @Test

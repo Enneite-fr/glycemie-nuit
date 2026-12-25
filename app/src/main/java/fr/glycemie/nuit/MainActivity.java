@@ -11,10 +11,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -95,13 +91,6 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
                 if (!CamApsListener.hasAccess(MainActivity.this)) {
                     showAccessDialog();
                 }
-            }
-        });
-        this.root.setOnLongClickListener(new View.OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View view) {
-                showDiagnostic();
-                return true;
             }
         });
     }
@@ -192,66 +181,6 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
                 open(new Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri.fromParts("package", getPackageName(), null)));
             }
         }).setNegativeButton("Fermer", (DialogInterface.OnClickListener) null).show();
-    }
-
-    void showDiagnostic() {
-        brighten();
-        AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                .setTitle("Dernière notification CamAPS")
-                .setMessage(notificationSummary(System.currentTimeMillis()))
-                .setPositiveButton("Fermer", null)
-                .setNegativeButton("Accès aux notifications", (dialog, which) -> openAccessSettings());
-        if (!GlucoseStore.diagnostic(this).isEmpty()) {
-            builder.setNeutralButton("Détails", (dialog, which) -> showDiagnosticDetails());
-        }
-        builder.show();
-    }
-
-    /** Contenu brut de la notification, utile seulement si la valeur est mal lue. */
-    void showDiagnosticDetails() {
-        brighten();
-        new AlertDialog.Builder(this)
-                .setTitle("Détails techniques")
-                .setMessage(GlucoseStore.diagnostic(this))
-                .setPositiveButton("Fermer", null)
-                .show();
-    }
-
-    CharSequence notificationSummary(long now) {
-        long time = GlucoseStore.diagnosticTime(this);
-        if (time == 0) {
-            return "Aucune notification de CamAPS reçue pour le moment.";
-        }
-        Reading reading = GlucoseStore.diagnosticReading(this);
-        SpannableStringBuilder text = new SpannableStringBuilder();
-        if (reading == null) {
-            text.append("Glycémie non reconnue dans cette notification.");
-        } else {
-            boolean stale = now - time > STALE_AFTER_MS;
-            text.append(formatGlucose(reading));
-            text.setSpan(new RelativeSizeSpan(3f), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            text.append(unitOf(reading));
-            text.setSpan(new ForegroundColorSpan(stale ? COLOR_SMALL : colorOf(reading)), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        long minutes = Math.max(0, (now - time) / 60000);
-        text.append("\nReçue ").append(minutes == 0 ? "à l'instant" : "il y a " + formatDuration(minutes));
-        text.append(new SimpleDateFormat(" (dd/MM 'à' HH:mm)", Locale.FRANCE).format(new Date(time)));
-        return text;
-    }
-
-    static String formatDuration(long minutes) {
-        if (minutes < 60) {
-            return minutes + " min";
-        }
-        return minutes < 1440 ? minutes / 60 + " h " + String.format(Locale.FRANCE, "%02d", minutes % 60) : minutes / 1440 + " j";
-    }
-
-    private static String unitOf(Reading reading) {
-        String value = formatGlucose(reading);
-        if (value.equals("BAS") || value.equals("HAUT")) {
-            return "";
-        }
-        return value.contains(",") ? " mmol/L" : " mg/dL";
     }
 
     private static int colorOf(Reading reading) {

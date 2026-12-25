@@ -7,17 +7,16 @@ Application Android qui affiche en grand, sur fond noir, la glycémie lue dans l
 ## Utilisation
 
 - **Toucher l'écran** : l'éclaire pendant 15 secondes.
-- **Appui long** : ouvre la popup « Dernière notification CamAPS » (valeur, ancienneté). « Détails » affiche le contenu brut de la notification.
+- Aucune popup, sauf au premier lancement pour autoriser la lecture des notifications de CamAPS.
 
 ## Origine du code
 
 Le code a été reconstitué à partir de l'APK 2.0 (décompilation), les sources d'origine n'étant pas disponibles. Des noms de variables et des commentaires d'origine sont donc perdus.
 
-## Version 2.1
+## Version 2.2
 
-- Popups sur fond noir avec texte clair, au lieu du gris par défaut d'Android.
-- Contenu lisible (grande valeur, ancienneté) ; les données techniques passent derrière « Détails ».
-- L'écran s'éclaire à l'ouverture de la popup, puis revient à la luminosité de nuit.
+- La popup « Dernière notification CamAPS », qui s'ouvrait par un appui long, est supprimée. Un appui long éclaire simplement l'écran.
+- La popup d'autorisation, seule restante, est sur fond noir.
 
 ## Compiler
 
