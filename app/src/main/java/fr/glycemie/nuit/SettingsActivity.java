@@ -191,8 +191,10 @@ public class SettingsActivity extends Activity {
                 if (settings.source().usesNotifications) {
                     boolean access = CamApsListener.hasAccess(this);
                     addRow("Accès aux notifications", access ? "Autorisé" : "Non autorisé : toucher pour l'activer", access ? COLOR_TEXT : COLOR_ACCENT,
-                            view -> openAccessSettings());
+                            view -> AccessDialog.show(this, settings));
                 }
+                addRow("Confidentialité", null, view -> showText("Politique de confidentialité", R.string.privacy));
+                addRow("À propos", null, view -> showText("À propos", R.string.about));
         }
         updatePreview();
     }
@@ -396,17 +398,13 @@ public class SettingsActivity extends Activity {
         AlertDialog.Builder builder = new AlertDialog.Builder(this).setTitle(settings.sourceLabel())
                 .setMessage(settings.source().help).setPositiveButton("Fermer", null);
         if (settings.source().usesNotifications && !CamApsListener.hasAccess(this)) {
-            builder.setNeutralButton("Autoriser les notifications", (dialog, which) -> openAccessSettings());
+            builder.setNeutralButton("Autoriser les notifications", (dialog, which) -> AccessDialog.show(this, settings));
         }
         builder.show();
     }
 
-    private void openAccessSettings() {
-        try {
-            startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
-        } catch (RuntimeException e) {
-            new AlertDialog.Builder(this).setMessage("Ouvrir les paramètres Android à la main").setPositiveButton("Fermer", null).show();
-        }
+    private void showText(String title, int text) {
+        new AlertDialog.Builder(this).setTitle(title).setMessage(text).setPositiveButton("Fermer", null).show();
     }
 
     /** Montre la luminosité choisie pendant le réglage ; une valeur négative rétablit celle de cet écran. */

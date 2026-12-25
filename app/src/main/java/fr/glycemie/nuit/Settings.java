@@ -60,7 +60,7 @@ public final class Settings {
         if (source == source() && otherPackage.equals(otherPackage())) {
             return;
         }
-        prefs.edit().putString("source", source.name()).putString("otherPackage", otherPackage).putString("otherLabel", otherLabel).apply();
+        prefs.edit().putString("source", source.name()).putString("otherPackage", otherPackage).putString("otherLabel", otherLabel).remove("accessAccepted").apply();
         GlucoseStore.prefs(context).edit().clear().apply();
         CamApsListener.rescan();
     }
@@ -137,6 +137,16 @@ public final class Settings {
 
     public boolean showArrow() {
         return prefs.getBoolean("showArrow", true);
+    }
+
+    /** La demande d'accès aux notifications a déjà été montrée. */
+    boolean accessAsked() {
+        return prefs.getBoolean("accessAsked", false);
+    }
+
+    /** L'utilisateur a accepté la lecture des notifications dans l'application, avant l'autorisation Android. */
+    boolean accessAccepted() {
+        return prefs.getBoolean("accessAccepted", false);
     }
 
     void set(String key, int value) {

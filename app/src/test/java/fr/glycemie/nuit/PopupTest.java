@@ -1,7 +1,9 @@
 package fr.glycemie.nuit;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import android.app.AlertDialog;
 import android.graphics.Bitmap;
@@ -23,6 +25,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowAlertDialog;
@@ -36,6 +40,7 @@ public class PopupTest {
 
     @Before
     public void setUp() {
+        new fr.glycemie.nuit.Settings(RuntimeEnvironment.getApplication()).set("accessAsked", true);
         activity = Robolectric.buildActivity(MainActivity.class).setup().get();
     }
 
@@ -68,6 +73,32 @@ public class PopupTest {
     public void accessPopupIsBlack() throws Exception {
         touch(50);
         assertBlack(render(ShadowAlertDialog.getLatestAlertDialog(), "access"));
+    }
+
+    @Test
+    public void accessIsExplainedBeforeAndroidAsks() {
+        fr.glycemie.nuit.Settings settings = new fr.glycemie.nuit.Settings(activity);
+        settings.set("accessAsked", false);
+        MainActivity first = Robolectric.buildActivity(MainActivity.class).setup().get();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        String message = Shadows.shadowOf(dialog).getMessage().toString();
+        assertTrue(message, message.contains("notifications de CamAPS FX") && message.contains("même quand l'application est fermée"));
+        assertNull("rien ne s'ouvre avant l'accord", Shadows.shadowOf(first).getNextStartedActivity());
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        ShadowLooper.idleMainLooper();
+        assertNull(Shadows.shadowOf(first).getNextStartedActivity());
+        assertFalse(settings.accessAccepted());
+
+        ShadowAlertDialog.reset();
+        first = Robolectric.buildActivity(MainActivity.class).setup().get();
+        assertNull("une seule fois sans toucher l'écran", ShadowAlertDialog.getLatestAlertDialog());
+        AccessDialog.show(first, settings);
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS", Shadows.shadowOf(first).getNextStartedActivity().getAction());
+        assertTrue(settings.accessAccepted());
+        settings.setSource(Source.DEXCOM, "", "");
+        assertFalse("une autre source demande un nouvel accord", settings.accessAccepted());
     }
 
     @Test
