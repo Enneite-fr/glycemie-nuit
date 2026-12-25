@@ -1,12 +1,9 @@
 package fr.glycemie.nuit;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -74,6 +71,10 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         night.apply(settings);
         wake(settings.nightBrightness() / 100f);
         handler.post(tick);
+        // Une seule fois, au premier lancement ; ensuite, il faut toucher l'écran.
+        if (needsAccess() && !settings.accessAsked()) {
+            AccessDialog.show(this, settings);
+        }
     }
 
     @Override
@@ -109,7 +110,7 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         lastTouch = now;
         if (needsAccess()) {
             wake(BRIGHT_BRIGHTNESS);
-            showAccessDialog();
+            AccessDialog.show(this, settings);
         } else if (second) {
             goBlack();
         } else {
@@ -185,32 +186,6 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
     private void layoutNight() {
         night.fit(root.getWidth(), root.getHeight(), settings);
         night.drift(root.getWidth(), root.getHeight(), System.currentTimeMillis() / MINUTE_MS);
-    }
-
-    private void showAccessDialog() {
-        new AlertDialog.Builder(this).setTitle("Lire la glycémie de " + settings.sourceLabel()).setMessage("1. « Autoriser » puis activer Glycémie Nuit.\n\n2. Si l'interrupteur est grisé ou refusé : revenir ici, « Infos appli », menu ⋮ en haut à droite, « Autoriser les paramètres restreints », puis recommencer l'étape 1.\n\nSeules les notifications de " + settings.sourceLabel() + " sont lues.").setPositiveButton("Autoriser", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialogInterface, int i) {
-                openAccessSettings();
-            }
-        }).setNeutralButton("Infos appli", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialogInterface, int i) {
-                open(new Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri.fromParts("package", getPackageName(), null)));
-            }
-        }).setNegativeButton("Fermer", (DialogInterface.OnClickListener) null).show();
-    }
-
-    private void openAccessSettings() {
-        open(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
-    }
-
-    private void open(Intent intent) {
-        try {
-            startActivity(intent);
-        } catch (RuntimeException e) {
-            night.info.setText("Ouvrir les paramètres Android à la main");
-        }
     }
 
     private void buildLayout() {

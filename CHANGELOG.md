@@ -1,5 +1,12 @@
 # Versions
 
+## 2.6
+
+- Avant de demander l'accès aux notifications, l'application explique ce qu'elle lit et pourquoi. Cette demande s'ouvre seule au premier lancement.
+- Politique de confidentialité et « À propos » dans l'onglet Source des paramètres.
+- La glycémie et les réglages ne sont plus inclus dans la sauvegarde en ligne d'Android.
+- Le fichier AAB attendu par le Play Store est joint à la release.
+
 ## 2.5
 
 - Écran noir complet : automatique après un délai au choix, ou tout de suite avec deux touchers rapides. Un toucher rallume.

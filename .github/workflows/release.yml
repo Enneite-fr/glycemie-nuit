@@ -37,6 +37,7 @@ jobs:
           fi
           echo "TAG=$tag" >> "$GITHUB_ENV"
           echo "APK=GlycemieNuit-$version.apk" >> "$GITHUB_ENV"
+          echo "AAB=GlycemieNuit-$version-play-store.aab" >> "$GITHUB_ENV"
           echo "nouvelle=true" >> "$GITHUB_OUTPUT"
 
       - name: Préparer la clé de signature
@@ -62,7 +63,7 @@ jobs:
 
       - name: Tests et compilation
         if: steps.version.outputs.nouvelle == 'true'
-        run: ./gradlew testReleaseUnitTest lintRelease assembleRelease
+        run: ./gradlew testReleaseUnitTest lintRelease assembleRelease bundleRelease
 
       - name: Vérifier la signature
         if: steps.version.outputs.nouvelle == 'true'
@@ -74,10 +75,11 @@ jobs:
           "$outils/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | tee certificat.txt
           grep -q "$CERTIFICAT" certificat.txt
           cp app/build/outputs/apk/release/app-release.apk "$APK"
+          cp app/build/outputs/bundle/release/app-release.aab "$AAB"
 
       - name: Publier la release
         if: steps.version.outputs.nouvelle == 'true'
-        run: gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Glycémie Nuit ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
+        run: gh release create "$TAG" "$APK" "$AAB" --target "$GITHUB_SHA" --title "Glycémie Nuit ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
 
       - name: Effacer la clé
         if: always()

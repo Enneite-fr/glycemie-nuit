@@ -1,0 +1,29 @@
+Glycémie Nuit affiche en grand, sur fond noir, la glycémie fournie par l'application de votre capteur. Posez le téléphone sur la table de nuit : la valeur, la tendance et l'heure se lisent d'un coup d'œil, sans éblouir.
+
+CE N'EST PAS UN DISPOSITIF MÉDICAL
+Glycémie Nuit n'est pas un dispositif médical et ne permet pas de diagnostiquer, traiter, guérir ou prévenir une maladie. L'application ne sonne pas et ne vous alerte pas. La valeur affichée peut être en retard, fausse ou absente. Pour toute décision de traitement, fiez-vous à votre application d'origine, à ses alarmes et à l'avis d'un professionnel de santé.
+
+CE QU'IL VOUS FAUT
+Glycémie Nuit ne mesure rien et ne se connecte à aucun capteur. Il faut un capteur de glucose en continu et une application compatible, installée sur le même téléphone, qui affiche déjà votre glycémie.
+
+POUR LA NUIT
+• Fond en noir absolu, adapté aux écrans OLED
+• Luminosité réglable jusqu'à 1 %
+• Affichage qui se décale chaque minute pour ménager l'écran
+• Écran noir complet, qui se rallume d'un simple toucher
+
+À VOTRE GOÛT
+• Police, taille et couleur réglables séparément pour la glycémie et pour l'heure
+• Couleurs différentes sous le seuil bas et au-dessus du seuil haut que vous choisissez
+• Valeurs en mg/dL ou en mmol/L
+• Flèche de tendance et heure, à afficher ou à masquer
+
+VIE PRIVÉE
+• Aucun accès à Internet, aucun compte, aucune publicité
+• La glycémie reste sur votre téléphone
+• L'accès aux notifications sert uniquement à lire la glycémie dans celles de l'application que vous choisissez ; les autres sont ignorées
+
+COMPATIBILITÉ
+Selon la source choisie, la valeur est lue dans la notification de l'application (CamAPS FX, Dexcom) ou reçue directement (Juggluco, GlucoDataHandler, xDrip+). L'application FreeStyle Libre ne partage pas sa glycémie : il faut passer par Juggluco ou GlucoDataHandler. Vérifiez toujours que la valeur affichée est celle de l'application d'origine.
+
+Glycémie Nuit est une application indépendante. Elle n'est ni éditée, ni approuvée, ni soutenue par les fabricants des applications et des capteurs cités, dont les noms appartiennent à leurs propriétaires.

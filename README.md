@@ -41,4 +41,8 @@ Les tests se lancent sur GitHub à chaque envoi sur `main` et à chaque pull req
 
 Pour publier une version, augmenter `versionCode` et `versionName` dans `app/build.gradle`, la décrire dans `CHANGELOG.md` et envoyer sur `main` : la release est créée automatiquement, avec ces notes. Si la version a déjà une release, rien n'est publié.
 
-L'APK est testé, signé et joint à la release. Il faut pour cela deux secrets dans Settings > Secrets and variables > Actions : `KEYSTORE_BASE64` (le fichier de clé en base64) et `KEYSTORE_PASSWORD`.
+L'APK est testé, signé et joint à la release, avec le fichier AAB à envoyer dans la Play Console. Il faut pour cela deux secrets dans Settings > Secrets and variables > Actions : `KEYSTORE_BASE64` (le fichier de clé en base64) et `KEYSTORE_PASSWORD`.
+
+## Play Store
+
+Les textes, les images et la politique de confidentialité de la fiche sont dans `play-store/`. Les captures d'écran sont dessinées par `StoreScreenshotsTest` dans `app/build/popups/store-*.png`.
