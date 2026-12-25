@@ -10,15 +10,19 @@ import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
+import android.widget.NumberPicker;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.TreeMap;
 import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
@@ -32,6 +36,8 @@ public class SettingsActivity extends Activity {
     private Settings settings;
     private ScrollView scroll;
     private LinearLayout list;
+    private TextView previewValue;
+    private TextView previewClock;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -75,20 +81,102 @@ public class SettingsActivity extends Activity {
                     view -> openAccessSettings());
         }
 
-        addHeader("Affichage");
-        addSlider("Luminosité de nuit", "nightBrightness", settings.nightBrightness(), 1, 50, 1, value -> value + " %", this::previewBrightness);
-        addSlider("Taille du texte", "textSize", settings.textSize(), 50, 120, 5, value -> value + " %", null);
+        addHeader("Aperçu");
+        addPreview();
+
+        addHeader("Glycémie");
+        addFont("font", settings.font());
+        addSlider("Taille", "textSize", settings.textSize(), 50, 150, 5, value -> value + " %", null);
         addChoice("Couleur dans la cible", "color", Settings.COLOR_NAMES, settings.color());
         addChoice("Unité", "unit", new String[] {"Celle de la source", "mg/dL", "mmol/L"}, settings.unit());
-        addSwitch("Afficher l'heure", "showClock", settings.showClock());
         addSwitch("Afficher la flèche de tendance", "showArrow", settings.showArrow());
 
-        addHeader("Couleurs d'alerte");
-        IntFunction<String> threshold = value -> settings.unit() == Settings.UNIT_MMOL
-                ? GlucoseFormat.mmol(value) + " mmol/L" : value + " mg/dL";
-        addSlider("Rouge en dessous de", "low", settings.low(), 60, 100, 5, threshold, null);
-        addSlider("Orange au-dessus de", "high", settings.high(), 120, 300, 10, threshold, null);
+        addHeader("Heure");
+        addSwitch("Afficher l'heure", "showClock", settings.showClock());
+        addFont("clockFont", settings.clockFont());
+        addSlider("Taille", "clockSize", settings.clockSize(), 50, 250, 10, value -> value + " %", null);
+        addChoice("Couleur", "clockColor", Settings.COLOR_NAMES, settings.clockColor());
+
+        addHeader("Seuils");
+        addThreshold("Seuil hypo", "Rouge en dessous de ", "low", settings.low(), Settings.LOW_MIN, Settings.LOW_MAX);
+        addThreshold("Seuil hyper", "Orange au-dessus de ", "high", settings.high(), Settings.HIGH_MIN, Settings.HIGH_MAX);
         addText("Ces seuils changent seulement la couleur. Glycémie Nuit ne sonne pas : garder les alarmes de l'application d'origine.", COLOR_HINT, 14);
+
+        addHeader("Écran");
+        addSlider("Luminosité de nuit", "nightBrightness", settings.nightBrightness(), 1, 50, 1, value -> value + " %", this::previewBrightness);
+    }
+
+    private void addPreview() {
+        previewValue = text("", COLOR_TEXT, 64);
+        previewValue.setGravity(Gravity.CENTER);
+        previewValue.setIncludeFontPadding(false);
+        previewClock = text("22:59", COLOR_TEXT, 21);
+        previewClock.setGravity(Gravity.CENTER);
+        list.addView(previewValue);
+        list.addView(previewClock);
+        updatePreview();
+    }
+
+    /** Mêmes proportions que l'écran de nuit : l'heure y fait un tiers de la glycémie. */
+    private void updatePreview() {
+        String value = settings.unit() == Settings.UNIT_MMOL ? GlucoseFormat.mmol(117) : "117";
+        previewValue.setText(settings.showArrow() ? value + " →" : value);
+        previewValue.setTypeface(Settings.typeface(settings.font()));
+        previewValue.setTextColor(Settings.COLORS[settings.color()]);
+        previewValue.setTextSize(64 * settings.textSize() / 100f);
+        previewClock.setVisibility(settings.showClock() ? View.VISIBLE : View.GONE);
+        previewClock.setTypeface(Settings.typeface(settings.clockFont()));
+        previewClock.setTextColor(Settings.COLORS[settings.clockColor()]);
+        previewClock.setTextSize(64 / 3f * settings.clockSize() / 100f);
+    }
+
+    private void addFont(String key, int selected) {
+        addRow("Police", Settings.FONT_NAMES[selected], view -> {
+            ArrayAdapter<String> fonts = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_single_choice, Settings.FONT_NAMES) {
+                @Override
+                public View getView(int position, View recycled, ViewGroup parent) {
+                    TextView row = (TextView) super.getView(position, recycled, parent);
+                    row.setTypeface(Settings.typeface(position));
+                    row.setText(Settings.FONT_NAMES[position] + "   123");
+                    return row;
+                }
+            };
+            new AlertDialog.Builder(this).setTitle("Police")
+                    .setSingleChoiceItems(fonts, selected, (dialog, which) -> {
+                        dialog.dismiss();
+                        settings.set(key, which);
+                        build();
+                    })
+                    .setNegativeButton("Annuler", null).show();
+        });
+    }
+
+    private void addThreshold(String title, String meaning, String key, int value, int min, int max) {
+        boolean mmol = settings.unit() == Settings.UNIT_MMOL;
+        String unit = mmol ? " mmol/L" : " mg/dL";
+        addRow(title, meaning + (mmol ? GlucoseFormat.mmol(value) : value) + unit, view -> {
+            // En mmol/L, le sélecteur avance par dixième.
+            int first = mmol ? (int) Math.ceil(min * 10 / NotificationParser.MMOL_TO_MGDL) : min;
+            int last = mmol ? (int) Math.floor(max * 10 / NotificationParser.MMOL_TO_MGDL) : max;
+            int current = mmol ? Math.round(value * 10 / NotificationParser.MMOL_TO_MGDL) : value;
+            String[] labels = new String[last - first + 1];
+            for (int i = 0; i < labels.length; i++) {
+                labels[i] = mmol ? String.format(Locale.FRANCE, "%.1f", (first + i) / 10f) : String.valueOf(first + i);
+            }
+            NumberPicker picker = new NumberPicker(this);
+            picker.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+            picker.setMinValue(first);
+            picker.setMaxValue(last);
+            picker.setDisplayedValues(labels);
+            picker.setWrapSelectorWheel(false);
+            picker.setValue(current);
+            new AlertDialog.Builder(this).setTitle(title + " (" + unit.trim() + ")").setView(picker)
+                    .setPositiveButton("Valider", (dialog, which) -> {
+                        settings.set(key, mmol ? Math.round(picker.getValue() * NotificationParser.MMOL_TO_MGDL / 10) : picker.getValue());
+                        build();
+                    })
+                    .setNegativeButton("Annuler", null).show();
+        });
     }
 
     private void chooseSource() {
@@ -219,7 +307,10 @@ public class SettingsActivity extends Activity {
         view.setMinHeight(dp(56));
         view.setPadding(dp(24), 0, dp(24), 0);
         view.setChecked(checked);
-        view.setOnCheckedChangeListener((button, value) -> settings.set(key, value));
+        view.setOnCheckedChangeListener((button, value) -> {
+            settings.set(key, value);
+            updatePreview();
+        });
         list.addView(view);
     }
 
@@ -241,6 +332,7 @@ public class SettingsActivity extends Activity {
                 int chosen = min + progress * step;
                 label.setText(title + " : " + format.apply(chosen));
                 settings.set(key, chosen);
+                updatePreview();
                 if (dragging && preview != null) {
                     preview.accept(chosen);
                 }

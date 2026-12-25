@@ -5,7 +5,6 @@ import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -107,9 +106,9 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         this.handler.post(this.dim);
         this.clockView.setVisibility(settings.showClock() ? View.VISIBLE : View.GONE);
         this.arrowView.setVisibility(settings.showArrow() ? View.VISIBLE : View.GONE);
-        if (this.root.getWidth() > 0) {
-            applyTextSizes(this.root.getWidth(), this.root.getHeight());
-        }
+        this.valueView.setTypeface(Settings.typeface(settings.font()));
+        this.clockView.setTypeface(Settings.typeface(settings.clockFont()));
+        this.clockView.setTextColor(Settings.COLORS[settings.clockColor()]);
         this.handler.post(this.tick);
         this.handler.postDelayed(this.burnIn, BURN_IN_MS);
     }
@@ -173,6 +172,7 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         this.valueView.setTextColor(color);
         this.arrowView.setTextColor(color);
         this.infoView.setText(str2);
+        applyTextSizes(this.root.getWidth(), this.root.getHeight());
     }
 
     private void showAccessDialog() {
@@ -219,7 +219,6 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         this.root = new FrameLayout(this);
         this.root.setBackgroundColor(-16777216);
         this.valueView = new TextView(this);
-        this.valueView.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
         this.valueView.setIncludeFontPadding(false);
         this.valueView.setTextColor(COLOR_NORMAL);
         this.arrowView = new TextView(this);
@@ -231,7 +230,6 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         linearLayout.addView(this.valueView);
         linearLayout.addView(this.arrowView);
         this.clockView = new TextView(this);
-        this.clockView.setTextColor(COLOR_SMALL);
         this.clockView.setGravity(17);
         this.infoView = new TextView(this);
         this.infoView.setTextColor(COLOR_SMALL);
@@ -263,13 +261,28 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
-    private void applyTextSizes(int i, int i2) {
-        float min = Math.min(i, i2);
-        float f = (i > i2 ? i2 * 0.45f : i * 0.3f) * settings.textSize() / 100f;
+    /** Applique les tailles choisies, réduites ensemble si le texte ne tient pas à l'écran. */
+    private void applyTextSizes(int width, int height) {
+        if (width == 0 || height == 0) {
+            return;
+        }
+        setTextSizes(width, height, 1);
+        int any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        this.content.measure(any, any);
+        float scale = Math.min(width * 0.94f / this.content.getMeasuredWidth(), height * 0.94f / this.content.getMeasuredHeight());
+        if (scale < 1) {
+            setTextSizes(width, height, scale);
+        }
+        this.content.requestLayout();
+    }
+
+    private void setTextSizes(int width, int height, float scale) {
+        float min = Math.min(width, height) * scale;
+        float f = (width > height ? height * 0.45f : width * 0.3f) * scale * settings.textSize() / 100f;
         this.valueView.setTextSize(0, f);
         this.arrowView.setTextSize(0, 0.6f * f);
         this.arrowView.setPadding((int) (f * 0.08f), 0, 0, 0);
-        this.clockView.setTextSize(0, 0.15f * min);
+        this.clockView.setTextSize(0, 0.15f * min * settings.clockSize() / 100f);
         this.infoView.setTextSize(0, min * 0.04f);
     }
 

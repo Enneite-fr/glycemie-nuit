@@ -1,5 +1,11 @@
 # Versions
 
+## 2.4
+
+- Glycémie et heure réglables séparément : police (9 au choix), taille et couleur, avec un aperçu.
+- Seuils hypo et hyper réglables au mg/dL près (ou au dixième de mmol/L).
+- Le texte est réduit automatiquement s'il ne tient pas à l'écran.
+
 ## 2.3
 
 - Pignon et écran de réglages : luminosité de nuit, taille, couleur, unité, heure, flèche, seuils de couleur.

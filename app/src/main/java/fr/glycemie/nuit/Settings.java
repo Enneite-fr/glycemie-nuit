@@ -2,6 +2,7 @@ package fr.glycemie.nuit;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Typeface;
 
 /** Réglages choisis par l'utilisateur. */
 public final class Settings {
@@ -12,6 +13,15 @@ public final class Settings {
     /** Couleurs d'une glycémie dans la cible ; l'orange et le rouge restent réservés aux hautes et aux basses. */
     static final String[] COLOR_NAMES = {"Blanc", "Gris", "Vert", "Bleu"};
     static final int[] COLORS = {0xFFE0E0E0, 0xFF8A8A8A, 0xFF81C784, 0xFF64B5F6};
+
+    static final int LOW_MIN = 50;
+    static final int LOW_MAX = 119;
+    static final int HIGH_MIN = 120;
+    static final int HIGH_MAX = 400;
+
+    /** Polices fournies par Android, sans fichier à embarquer. */
+    static final String[] FONT_NAMES = {"Très fine", "Fine", "Normale", "Épaisse", "Très épaisse", "Étroite", "Avec empattements", "Machine à écrire", "Manuscrite"};
+    private static final String[] FONTS = {"sans-serif-thin", "sans-serif-light", "sans-serif", "sans-serif-medium", "sans-serif-black", "sans-serif-condensed", "serif", "monospace", "cursive"};
 
     private final SharedPreferences prefs;
     private final Context context;
@@ -62,15 +72,40 @@ public final class Settings {
     }
 
     public int color() {
-        return Math.min(prefs.getInt("color", 0), COLORS.length - 1);
+        return index("color", 0, COLORS.length);
+    }
+
+    public int font() {
+        return index("font", 1, FONTS.length);
+    }
+
+    public int clockSize() {
+        return prefs.getInt("clockSize", 100);
+    }
+
+    public int clockColor() {
+        return index("clockColor", 1, COLORS.length);
+    }
+
+    public int clockFont() {
+        return index("clockFont", 2, FONTS.length);
+    }
+
+    static Typeface typeface(int font) {
+        return Typeface.create(FONTS[font], Typeface.NORMAL);
+    }
+
+    private int index(String key, int byDefault, int length) {
+        int value = prefs.getInt(key, byDefault);
+        return value >= 0 && value < length ? value : byDefault;
     }
 
     public int low() {
-        return prefs.getInt("low", 70);
+        return Math.max(LOW_MIN, Math.min(LOW_MAX, prefs.getInt("low", 70)));
     }
 
     public int high() {
-        return prefs.getInt("high", 180);
+        return Math.max(HIGH_MIN, Math.min(HIGH_MAX, prefs.getInt("high", 180)));
     }
 
     public boolean showClock() {
