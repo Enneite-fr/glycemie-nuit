@@ -1,0 +1,80 @@
+name: Release
+
+# Publie la version écrite dans app/build.gradle (versionName), avec les notes de CHANGELOG.md.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Vérifier la version et les notes
+        run: |
+          version=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' app/build.gradle)
+          tag="v$version"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
+            echo "::error::Le tag $GITHUB_REF_NAME ne correspond pas à la version $version de app/build.gradle."
+            exit 1
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::error::La release $tag existe déjà. Augmenter versionCode et versionName dans app/build.gradle."
+            exit 1
+          fi
+          awk -v titre="## $version" '$0 == titre {ok = 1; next} /^## / {ok = 0} ok' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::Ajouter une partie « ## $version » dans CHANGELOG.md."
+            exit 1
+          fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "APK=GlycemieNuit-$version.apk" >> "$GITHUB_ENV"
+
+      - name: Préparer la clé de signature
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Ajouter les secrets KEYSTORE_BASE64 et KEYSTORE_PASSWORD dans Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/cle.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=glycemie\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/cle.jks" "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > keystore.properties
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Tests et compilation
+        run: ./gradlew testReleaseUnitTest lintRelease assembleRelease
+
+      - name: Vérifier la signature
+        env:
+          # Avec une autre clé, l'APK ne s'installerait pas par-dessus les versions précédentes.
+          CERTIFICAT: 87d4b337db6be8ea0890c8f4b1a79b46e92cf7068a3b4aeb9934d5c4fb908fd6
+        run: |
+          outils=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$outils/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | tee certificat.txt
+          grep -q "$CERTIFICAT" certificat.txt
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
+
+      - name: Publier la release
+        run: gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Glycémie Nuit ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: Effacer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/cle.jks" keystore.properties

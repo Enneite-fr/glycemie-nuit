@@ -24,16 +24,6 @@ L'application FreeStyle Libre d'Abbott ne partage pas sa glycémie : passer par 
 
 Le code a été reconstitué à partir de l'APK 2.0 (décompilation), les sources d'origine n'étant pas disponibles. Des noms de variables et des commentaires d'origine sont donc perdus.
 
-## Version 2.3
-
-- Pignon et écran de réglages : luminosité de nuit, taille, couleur, unité, heure, flèche, seuils de couleur.
-- Choix de la source des données.
-
-## Version 2.2
-
-- La popup « Dernière notification CamAPS », qui s'ouvrait par un appui long, est supprimée. Un appui long éclaire simplement l'écran.
-- La popup d'autorisation, seule restante, est sur fond noir.
-
 ## Compiler
 
 JDK 17 ou plus et SDK Android 36 :
@@ -43,3 +33,14 @@ JDK 17 ou plus et SDK Android 36 :
 ```
 
 Pour signer l'APK, créer `keystore.properties` à la racine (non versionné) avec `storeFile`, `storePassword`, `keyAlias` et `keyPassword`. Les mises à jour ne s'installent par-dessus une version existante que si la clé est la même.
+
+## Tests et releases
+
+Les tests se lancent sur GitHub à chaque envoi sur `main` et à chaque pull request (onglet Actions, « Tests »).
+
+Pour publier une version :
+
+1. Augmenter `versionCode` et `versionName` dans `app/build.gradle`, et décrire la version dans `CHANGELOG.md`.
+2. Dans l'onglet Actions, ouvrir « Release » et cliquer sur « Run workflow » (ou envoyer un tag `v2.4`).
+
+L'APK est testé, signé et joint à la release. Il faut pour cela deux secrets dans Settings > Secrets and variables > Actions : `KEYSTORE_BASE64` (le fichier de clé en base64) et `KEYSTORE_PASSWORD`.
