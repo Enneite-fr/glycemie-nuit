@@ -1,5 +1,13 @@
 # Versions
 
+## 2.5
+
+- Écran noir complet : automatique après un délai au choix, ou tout de suite avec deux touchers rapides. Un toucher rallume.
+- Protection OLED : l'affichage dérive chaque minute sur tout l'espace libre, et le pignon disparaît après 15 secondes (toucher l'écran pour le revoir). Le fond est en noir absolu, vérifié par un test.
+- Paramètres réorganisés en onglets, avec un aperçu fidèle toujours visible.
+- Tailles réglables au pourcent près, avec des boutons − et +.
+- Couleurs au choix pour la glycémie, l'hypo, l'hyper et l'heure : 12 couleurs de base et un sélecteur complet.
+
 ## 2.4
 
 - Glycémie et heure réglables séparément : police (9 au choix), taille et couleur, avec un aperçu.

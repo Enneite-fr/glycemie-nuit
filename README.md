@@ -6,7 +6,8 @@ Application Android qui affiche en grand, sur fond noir, la glycémie d'une autr
 
 ## Utilisation
 
-- **Toucher l'écran** : l'éclaire pendant 15 secondes.
+- **Toucher l'écran** : le rallume ou l'éclaire pendant 15 secondes, et montre le pignon.
+- **Deux touchers rapides** : écran noir complet.
 - Aucune popup, sauf au premier lancement pour autoriser la lecture des notifications de la source.
 - **Pignon** : réglages de l'affichage et choix de la source.
 

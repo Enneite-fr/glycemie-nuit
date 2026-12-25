@@ -10,9 +10,15 @@ public final class Settings {
     public static final int UNIT_MGDL = 1;
     public static final int UNIT_MMOL = 2;
 
-    /** Couleurs d'une glycémie dans la cible ; l'orange et le rouge restent réservés aux hautes et aux basses. */
-    static final String[] COLOR_NAMES = {"Blanc", "Gris", "Vert", "Bleu"};
-    static final int[] COLORS = {0xFFE0E0E0, 0xFF8A8A8A, 0xFF81C784, 0xFF64B5F6};
+    /** Couleurs proposées en plus du sélecteur complet, des neutres aux teintes chaudes, plus douces la nuit. */
+    static final int[] PALETTE = {
+            0xFFE0E0E0, 0xFF8A8A8A, 0xFFFFE0B2, 0xFFFFEB3B, 0xFFFFAB40, 0xFFFF7043,
+            0xFFFF5252, 0xFFF48FB1, 0xFFCE93D8, 0xFF64B5F6, 0xFF4DD0E1, 0xFF81C784};
+    /** Couleurs de la version 2.4, enregistrées par leur rang. */
+    private static final int[] OLD_COLORS = {0xFFE0E0E0, 0xFF8A8A8A, 0xFF81C784, 0xFF64B5F6};
+
+    static final int[] BLACK_AFTER = {0, 15, 30, 60, 300, 900, 1800};
+    static final String[] BLACK_AFTER_NAMES = {"Jamais", "15 secondes", "30 secondes", "1 minute", "5 minutes", "15 minutes", "30 minutes"};
 
     static final int LOW_MIN = 50;
     static final int LOW_MAX = 119;
@@ -72,7 +78,7 @@ public final class Settings {
     }
 
     public int color() {
-        return index("color", 0, COLORS.length);
+        return prefs.getInt("valueColor", OLD_COLORS[index("color", 0, OLD_COLORS.length)]);
     }
 
     public int font() {
@@ -84,7 +90,24 @@ public final class Settings {
     }
 
     public int clockColor() {
-        return index("clockColor", 1, COLORS.length);
+        return prefs.getInt("clockArgb", OLD_COLORS[index("clockColor", 1, OLD_COLORS.length)]);
+    }
+
+    public int lowColor() {
+        return prefs.getInt("lowColor", 0xFFFF5252);
+    }
+
+    public int highColor() {
+        return prefs.getInt("highColor", 0xFFFFAB40);
+    }
+
+    public int colorOf(int mgdl) {
+        return mgdl < low() ? lowColor() : mgdl > high() ? highColor() : color();
+    }
+
+    /** Délai avant l'écran noir complet, en secondes ; 0 pour jamais. */
+    public int blackAfter() {
+        return prefs.getInt("blackAfter", 0);
     }
 
     public int clockFont() {

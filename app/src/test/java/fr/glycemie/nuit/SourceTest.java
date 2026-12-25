@@ -149,22 +149,13 @@ public class SourceTest {
     }
 
     @Test
-    @Config(qualifiers = "fr-w400dp-h1500dp-port-xhdpi")
-    public void settingsScreen() throws Exception {
-        SettingsActivity activity = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-        ShadowLooper.idleMainLooper();
-        PopupTest.render(activity.getWindow().getDecorView(), "settings");
-        assertTrue(activity.getWindow().getAttributes().screenBrightness < 0.5f);
-    }
-
-    @Test
     public void largestTextFitsOnScreen() throws Exception {
         notify("com.camdiab.fx_alert.mgdl", "HIGH ⇈", true);
         settings.set("textSize", 150);
         settings.set("clockSize", 250);
         settings.set("font", 7);
         settings.set("clockFont", 6);
-        settings.set("clockColor", 3);
+        settings.set("clockArgb", 0xFF64B5F6);
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
         ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS);
         ViewGroup root = (ViewGroup) ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
@@ -180,6 +171,7 @@ public class SourceTest {
             settings.set("unit", unit);
             settings.set("low", 70);
             SettingsActivity activity = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+            activity.openTab(1);
             rowWith(activity.getWindow().getDecorView(), "Seuil hypo").performClick();
             AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
             NumberPicker picker = pickerIn(dialog.getWindow().getDecorView());
@@ -196,7 +188,7 @@ public class SourceTest {
         assertTrue(settings.low() < settings.high());
     }
 
-    private static View rowWith(View view, String title) {
+    static View rowWith(View view, String title) {
         if (view instanceof TextView && title.contentEquals(((TextView) view).getText())) {
             return (View) view.getParent();
         }
