@@ -32,7 +32,7 @@ public final class GlucoseStore {
         return prefs(context).getLong("since", 0L);
     }
 
-    public static void saveFromCamAps(Context context, Reading reading, long j) {
+    public static void saveFromNotification(Context context, Reading reading, long j) {
         SharedPreferences prefs = prefs(context);
         if (j >= prefs.getLong("time", 0L)) {
             String append = TrendCalculator.append(prefs.getString("history", ""), j, reading.mgdl);
@@ -44,6 +44,15 @@ public final class GlucoseStore {
         SharedPreferences prefs = prefs(context);
         if (reading.time > prefs.getLong("time", 0L) && System.currentTimeMillis() - prefs.getLong("camapsTime", 0L) >= CAMAPS_PRIORITY_MS) {
             save(context, reading, "", prefs.getLong("camapsTime", 0L));
+        }
+    }
+
+    /** Valeur envoyée par la source choisie elle-même (Juggluco, GlucoDataHandler, xDrip+). */
+    public static void saveFromBroadcast(Context context, Reading reading) {
+        // Une date dans le futur bloquerait toutes les mesures suivantes.
+        boolean valid = reading.mgdl > 0 && reading.mgdl <= 600 && reading.time <= System.currentTimeMillis() + 60000;
+        if (valid && reading.time > prefs(context).getLong("time", 0L)) {
+            save(context, reading, "", 0L);
         }
     }
 

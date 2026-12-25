@@ -11,11 +11,13 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.text.SimpleDateFormat;
@@ -32,7 +34,6 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
     private static final int COLOR_NORMAL = -2039584;
     private static final int COLOR_SMALL = -7697782;
     private static final int COLOR_STALE = -10855846;
-    private static final float DIM_BRIGHTNESS = 0.01f;
     private static final long REBIND_EVERY_MS = 300000;
     private static final long STALE_AFTER_MS = 600000;
     private static final long TICK_MS = 15000;
@@ -43,6 +44,8 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
     private TextView infoView;
     private long lastRebind;
     private FrameLayout root;
+    private ImageView gear;
+    private Settings settings;
     private TextView valueView;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final SimpleDateFormat clockFormat = new SimpleDateFormat("HH:mm", Locale.FRANCE);
@@ -50,7 +53,7 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
     private final Runnable dim = new Runnable() {
         @Override
         public void run() {
-            setBrightness(MainActivity.DIM_BRIGHTNESS);
+            setBrightness(settings.nightBrightness() / 100f);
         }
     };
     private final Runnable refreshOnce = new Runnable() {
@@ -77,18 +80,18 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
     @Override
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
+        settings = new Settings(this);
         setShowWhenLocked(true);
         setTurnScreenOn(true);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         buildLayout();
         setContentView(this.root);
         hideSystemBars();
-        setBrightness(DIM_BRIGHTNESS);
         this.root.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 brighten();
-                if (!CamApsListener.hasAccess(MainActivity.this)) {
+                if (needsAccess()) {
                     showAccessDialog();
                 }
             }
@@ -100,6 +103,13 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         super.onResume();
         hideSystemBars();
         GlucoseStore.prefs(this).registerOnSharedPreferenceChangeListener(this);
+        this.handler.removeCallbacks(this.dim);
+        this.handler.post(this.dim);
+        this.clockView.setVisibility(settings.showClock() ? View.VISIBLE : View.GONE);
+        this.arrowView.setVisibility(settings.showArrow() ? View.VISIBLE : View.GONE);
+        if (this.root.getWidth() > 0) {
+            applyTextSizes(this.root.getWidth(), this.root.getHeight());
+        }
         this.handler.post(this.tick);
         this.handler.postDelayed(this.burnIn, BURN_IN_MS);
     }
@@ -126,15 +136,18 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         this.handler.post(this.refreshOnce);
     }
 
+    private boolean needsAccess() {
+        return settings.source().usesNotifications && !CamApsListener.hasAccess(this);
+    }
+
     private void refresh() {
-        int i;
-        int i2 = COLOR_STALE;
+        int color = COLOR_STALE;
         long currentTimeMillis = System.currentTimeMillis();
         this.clockView.setText(this.clockFormat.format(new Date(currentTimeMillis)));
-        boolean hasAccess = CamApsListener.hasAccess(this);
+        boolean hasAccess = !needsAccess();
         Reading load = GlucoseStore.load(this);
         boolean z = load == null || currentTimeMillis - load.time > STALE_AFTER_MS;
-        if (hasAccess && z && currentTimeMillis - this.lastRebind > REBIND_EVERY_MS) {
+        if (settings.source().usesNotifications && hasAccess && z && currentTimeMillis - this.lastRebind > REBIND_EVERY_MS) {
             this.lastRebind = currentTimeMillis;
             CamApsListener.rebind(this);
         }
@@ -142,35 +155,28 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         if (load == null) {
             this.valueView.setText("– – –");
             this.arrowView.setText("");
-            str = "En attente de CamAPS…";
+            str = "En attente de " + settings.sourceLabel() + "…";
         } else {
-            this.valueView.setText(formatGlucose(load));
+            this.valueView.setText(GlucoseFormat.format(load, settings.unit()));
             this.arrowView.setText(z ? "" : load.trend.arrow);
             if (z) {
                 str = "il y a " + ((currentTimeMillis - load.time) / BURN_IN_MS) + " min";
             } else {
-                i = colorOf(load);
+                color = colorOf(load);
                 long unchangedSince = load.time - GlucoseStore.unchangedSince(this);
                 if (unchangedSince >= UNCHANGED_AFTER_MS) {
                     str = "inchangée depuis " + (unchangedSince / BURN_IN_MS) + " min";
-                    i2 = i;
-                } else {
-                    i2 = i;
                 }
             }
         }
-        String str2 = !hasAccess ? "Toucher l'écran pour autoriser la lecture de CamAPS" : str;
-        this.valueView.setTextColor(i2);
-        this.arrowView.setTextColor(i2);
+        String str2 = !hasAccess ? "Toucher l'écran pour autoriser la lecture de " + settings.sourceLabel() : str;
+        this.valueView.setTextColor(color);
+        this.arrowView.setTextColor(color);
         this.infoView.setText(str2);
     }
 
-    private static String formatGlucose(Reading reading) {
-        return reading.mgdl <= 39 ? "BAS" : (reading.mgdl == 401 && reading.glucose == ((float) reading.mgdl)) ? "HAUT" : Math.abs(reading.glucose - ((float) reading.mgdl)) < BRIGHT_BRIGHTNESS ? String.valueOf(reading.mgdl) : String.format(Locale.FRANCE, "%.1f", Float.valueOf(reading.glucose));
-    }
-
     private void showAccessDialog() {
-        new AlertDialog.Builder(this).setTitle("Lire la glycémie de CamAPS").setMessage("1. « Autoriser » puis activer Glycémie Nuit.\n\n2. Si l'interrupteur est grisé ou refusé : revenir ici, « Infos appli », menu ⋮ en haut à droite, « Autoriser les paramètres restreints », puis recommencer l'étape 1.\n\nSeule la notification de CamAPS est lue.").setPositiveButton("Autoriser", new DialogInterface.OnClickListener() {
+        new AlertDialog.Builder(this).setTitle("Lire la glycémie de " + settings.sourceLabel()).setMessage("1. « Autoriser » puis activer Glycémie Nuit.\n\n2. Si l'interrupteur est grisé ou refusé : revenir ici, « Infos appli », menu ⋮ en haut à droite, « Autoriser les paramètres restreints », puis recommencer l'étape 1.\n\nSeules les notifications de " + settings.sourceLabel() + " sont lues.").setPositiveButton("Autoriser", new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialogInterface, int i) {
                 openAccessSettings();
@@ -183,11 +189,11 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         }).setNegativeButton("Fermer", (DialogInterface.OnClickListener) null).show();
     }
 
-    private static int colorOf(Reading reading) {
-        if (reading.mgdl < 70) {
+    private int colorOf(Reading reading) {
+        if (reading.mgdl < settings.low()) {
             return COLOR_LOW;
         }
-        return reading.mgdl > 180 ? COLOR_HIGH : COLOR_NORMAL;
+        return reading.mgdl > settings.high() ? COLOR_HIGH : Settings.COLORS[settings.color()];
     }
 
     /** Éclaire l'écran un moment, puis revient à la luminosité de nuit. */
@@ -237,6 +243,16 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         this.content.addView(this.clockView);
         this.content.addView(this.infoView);
         this.root.addView(this.content, new FrameLayout.LayoutParams(-2, -2, 17));
+        this.gear = new ImageView(this);
+        this.gear.setImageResource(R.drawable.ic_gear);
+        this.gear.setContentDescription("Paramètres");
+        int size = dp(56);
+        int padding = dp(16);
+        this.gear.setPadding(padding, padding, padding, padding);
+        this.gear.setOnClickListener(view -> startActivity(new Intent(this, SettingsActivity.class)));
+        FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.END);
+        corner.setMargins(padding, padding, padding, padding);
+        this.root.addView(this.gear, corner);
         this.root.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override
             public void onLayoutChange(View view, int i, int i2, int i3, int i4, int i5, int i6, int i7, int i8) {
@@ -249,12 +265,16 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
 
     private void applyTextSizes(int i, int i2) {
         float min = Math.min(i, i2);
-        float f = i > i2 ? i2 * 0.45f : i * 0.3f;
+        float f = (i > i2 ? i2 * 0.45f : i * 0.3f) * settings.textSize() / 100f;
         this.valueView.setTextSize(0, f);
         this.arrowView.setTextSize(0, 0.6f * f);
         this.arrowView.setPadding((int) (f * 0.08f), 0, 0, 0);
         this.clockView.setTextSize(0, 0.15f * min);
         this.infoView.setTextSize(0, min * 0.04f);
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void setBrightness(float f) {
@@ -267,6 +287,8 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         float min = Math.min(this.root.getWidth(), this.root.getHeight()) * 0.03f;
         this.content.setTranslationX(((this.random.nextFloat() * 2.0f) * min) - min);
         this.content.setTranslationY(((this.random.nextFloat() * 2.0f) * min) - min);
+        this.gear.setTranslationX(this.content.getTranslationX());
+        this.gear.setTranslationY(this.content.getTranslationY());
     }
 
     private void hideSystemBars() {

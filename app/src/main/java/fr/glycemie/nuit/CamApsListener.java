@@ -4,7 +4,6 @@ import android.app.Notification;
 import android.content.ComponentName;
 import android.content.Context;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.view.View;
@@ -12,18 +11,18 @@ import android.view.ViewGroup;
 import android.widget.RemoteViews;
 import android.widget.TextView;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
+/** Lit les notifications de la source choisie. Le nom de la classe est figé : Android y rattache l'autorisation. */
 public class CamApsListener extends NotificationListenerService {
-    private static final String CAMAPS_PREFIX = "com.camdiab.";
+    private static CamApsListener instance;
 
     public static ComponentName component(Context context) {
         return new ComponentName(context, (Class<?>) CamApsListener.class);
     }
 
     public static boolean hasAccess(Context context) {
-        String string = Settings.Secure.getString(context.getContentResolver(), "enabled_notification_listeners");
+        String string = android.provider.Settings.Secure.getString(context.getContentResolver(), "enabled_notification_listeners");
         if (string == null) {
             return false;
         }
@@ -46,6 +45,7 @@ public class CamApsListener extends NotificationListenerService {
 
     @Override
     public void onListenerConnected() {
+        instance = this;
         try {
             StatusBarNotification[] activeNotifications = getActiveNotifications();
             if (activeNotifications != null) {
@@ -59,6 +59,7 @@ public class CamApsListener extends NotificationListenerService {
 
     @Override
     public void onListenerDisconnected() {
+        instance = null;
         rebind(this);
     }
 
@@ -67,22 +68,38 @@ public class CamApsListener extends NotificationListenerService {
         handle(statusBarNotification);
     }
 
-    private void handle(StatusBarNotification statusBarNotification) {
-        Notification notification;
-        if (statusBarNotification != null && statusBarNotification.getPackageName().startsWith(CAMAPS_PREFIX) && statusBarNotification.isOngoing() && (notification = statusBarNotification.getNotification()) != null) {
-            ArrayList arrayList = new ArrayList();
-            arrayList.add(textsOf(notification.contentView));
-            arrayList.add(extrasOf(notification));
-            arrayList.add(textsOf(notification.bigContentView));
-            Reading reading = null;
-            Iterator it = arrayList.iterator();
-            while (it.hasNext()) {
-                reading = reading == null ? NotificationParser.parse((List) it.next(), statusBarNotification.getPackageName()) : reading;
-            }
-            if (reading != null) {
-                GlucoseStore.saveFromCamAps(this, reading, statusBarNotification.getPostTime());
-            }
+    /** Relit les notifications déjà affichées, après un changement de source. */
+    static void rescan() {
+        if (instance != null) {
+            instance.onListenerConnected();
         }
+    }
+
+    private void handle(StatusBarNotification sbn) {
+        if (sbn == null || sbn.getNotification() == null) {
+            return;
+        }
+        Settings settings = new Settings(this);
+        Source source = settings.source();
+        String packageName = sbn.getPackageName();
+        if (!source.reads(packageName, settings.otherPackage()) || (!sbn.isOngoing() && source.onlyOngoing(packageName))) {
+            return;
+        }
+        Reading reading = read(sbn.getNotification(), packageName, source != Source.CAMAPS, sbn.isOngoing());
+        if (reading != null) {
+            GlucoseStore.saveFromNotification(this, reading, sbn.getPostTime());
+        }
+    }
+
+    private Reading read(Notification notification, String packageName, boolean wholeOnly, boolean words) {
+        Reading reading = NotificationParser.parse(textsOf(notification.contentView), packageName, wholeOnly, words);
+        if (reading == null) {
+            reading = NotificationParser.parse(extrasOf(notification), packageName, wholeOnly, words);
+        }
+        if (reading == null) {
+            reading = NotificationParser.parse(textsOf(notification.bigContentView), packageName, wholeOnly, words);
+        }
+        return reading;
     }
 
     private static List<String> extrasOf(Notification notification) {

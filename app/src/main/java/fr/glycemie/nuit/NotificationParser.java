@@ -17,6 +17,15 @@ public final class NotificationParser {
     }
 
     public static Reading parse(List<String> list, String str) {
+        return parse(list, str, false, true);
+    }
+
+    /**
+     * @param wholeOnly ne lire que les textes réduits à la glycémie, jamais un nombre dans une phrase
+     *                  (« en dessous de 70 mg/dL » est un seuil d'alerte)
+     * @param words     accepter « haut » et « bas » comme valeurs hors limites
+     */
+    static Reading parse(List<String> list, String str, boolean wholeOnly, boolean words) {
         String lowerCase = str == null ? "" : str.toLowerCase(Locale.ROOT);
         boolean contains = lowerCase.contains("mmol");
         boolean contains2 = lowerCase.contains("mgdl");
@@ -41,7 +50,7 @@ public final class NotificationParser {
             return reading;
         }
         Iterator<String> it2 = list.iterator();
-        while (it2.hasNext()) {
+        while (!wholeOnly && it2.hasNext()) {
             Matcher matcher = NUMBER_WITH_UNIT.matcher(clean(it2.next()));
             while (matcher.find()) {
                 Reading build = build(matcher.group(1), matcher.group(2), matcher.group(3).startsWith("mmol"), trend);
@@ -55,6 +64,9 @@ public final class NotificationParser {
         }
         if (reading != null) {
             return reading;
+        }
+        if (!words) {
+            return null;
         }
         Iterator<String> it3 = list.iterator();
         Reading reading2 = reading;

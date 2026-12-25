@@ -16,7 +16,13 @@ public class XdripReceiver extends BroadcastReceiver {
             double d = extras.getDouble("com.eveningoutpost.dexdrip.Extras.BgEstimate", 0.0d);
             if (d > 0.0d) {
                 int round = (int) Math.round(d);
-                GlucoseStore.saveFromXdrip(context, new Reading(round, round, Trend.fromSlopeName(extras.getString("com.eveningoutpost.dexdrip.Extras.BgSlopeName")), extras.getLong("com.eveningoutpost.dexdrip.Extras.Time", System.currentTimeMillis())));
+                Reading reading = new Reading(round, round, Trend.fromSlopeName(extras.getString("com.eveningoutpost.dexdrip.Extras.BgSlopeName")), extras.getLong("com.eveningoutpost.dexdrip.Extras.Time", System.currentTimeMillis()));
+                Source source = new Settings(context).source();
+                if (source == Source.XDRIP) {
+                    GlucoseStore.saveFromBroadcast(context, reading);
+                } else if (source == Source.CAMAPS) {
+                    GlucoseStore.saveFromXdrip(context, reading);
+                }
             }
         }
     }

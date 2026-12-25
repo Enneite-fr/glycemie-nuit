@@ -84,7 +84,10 @@ public class PopupTest {
     /** Dessine la popup et garde une image dans build/popups. */
     private static Bitmap render(AlertDialog dialog, String name) throws Exception {
         ShadowLooper.idleMainLooper();
-        View view = dialog.getWindow().getDecorView();
+        return render(dialog.getWindow().getDecorView(), name);
+    }
+
+    static Bitmap render(View view, String name) throws Exception {
         Bitmap bitmap = Bitmap.createBitmap(view.getWidth(), view.getHeight(), Bitmap.Config.ARGB_8888);
         view.draw(new Canvas(bitmap));
         File dir = new File("build/popups");

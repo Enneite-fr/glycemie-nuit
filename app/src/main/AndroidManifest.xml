@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
         <package android:name="com.camdiab.fx_alert.mgdl"/>
         <package android:name="com.camdiab.fx_alert.mmoll"/>
         <package android:name="com.camdiab.fx_alert.hx.mgdl"/>
@@ -26,6 +30,10 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="Paramètres"/>
         <service
             android:label="@string/app_name"
             android:name=".CamApsListener"
@@ -40,6 +48,13 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="com.eveningoutpost.dexdrip.BgEstimate"/>
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".GlucodataReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="glucodata.Minute"/>
             </intent-filter>
         </receiver>
     </application>
