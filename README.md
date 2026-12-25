@@ -45,4 +45,4 @@ L'APK est testé, signé et joint à la release, avec le fichier AAB à envoyer 
 
 ## Play Store
 
-Les textes, les images et la politique de confidentialité de la fiche sont dans `play-store/`. Les captures d'écran sont dessinées par `StoreScreenshotsTest` dans `app/build/popups/store-*.png`.
+Les textes et les images de la fiche sont dans `play-store/`. La politique de confidentialité est dans `docs/index.html`, publiée par GitHub Pages sur https://enneite-fr.github.io/glycemie-nuit/. Les captures d'écran sont dessinées par `StoreScreenshotsTest` dans `app/build/popups/store-*.png`.
