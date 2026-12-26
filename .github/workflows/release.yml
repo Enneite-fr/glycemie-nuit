@@ -77,9 +77,19 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "$APK"
           cp app/build/outputs/bundle/release/app-release.aab "$AAB"
 
+      # L'AAB ne sert qu'à la Play Console : il reste dans cette exécution, hors des fichiers publics de la release.
+      - name: Garder l'AAB pour la Play Console
+        if: steps.version.outputs.nouvelle == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: play-store
+          path: ${{ env.AAB }}
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Publier la release
         if: steps.version.outputs.nouvelle == 'true'
-        run: gh release create "$TAG" "$APK" "$AAB" --target "$GITHUB_SHA" --title "Glycémie Nuit ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
+        run: gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Glycémie Nuit ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
 
       - name: Effacer la clé
         if: always()
