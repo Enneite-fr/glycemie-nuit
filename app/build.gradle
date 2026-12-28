@@ -43,11 +43,6 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    // Propose les langues de l'application dans les paramètres Android (Android 13 et plus).
-    androidResources.generateLocaleConfig = true
-    // Toutes les langues dans chaque installation : l'application n'a pas accès à Internet, et elles pèsent peu.
-    bundle.language.enableSplit = false
-
     testOptions.unitTests.includeAndroidResources = true
 }
 

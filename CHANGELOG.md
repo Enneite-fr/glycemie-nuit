@@ -2,9 +2,8 @@
 
 ## 2.8
 
-- Application traduite en anglais, allemand, espagnol, italien, portugais et néerlandais, en plus du français. La langue suit celle du téléphone ; l'anglais sert pour toutes les autres.
-- Sur Android 13 et plus, la langue de l'application peut aussi être choisie seule dans les paramètres Android.
-- Le séparateur des valeurs en mmol/L, point ou virgule, suit la langue.
+- L'application est prête pour la traduction automatique de Google Play. L'APK de cette page reste en français.
+- Sur un téléphone qui n'est pas en français, « BAS » et « HAUT » s'affichent « LOW » et « HIGH », et les valeurs en mmol/L suivent le point ou la virgule du pays.
 
 ## 2.7
 

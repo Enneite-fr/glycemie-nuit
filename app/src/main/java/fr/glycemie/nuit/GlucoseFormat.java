@@ -1,6 +1,5 @@
 package fr.glycemie.nuit;
 
-import android.content.Context;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
@@ -9,13 +8,13 @@ final class GlucoseFormat {
     private GlucoseFormat() {
     }
 
-    static String format(Context context, Reading reading, int unit) {
+    static String format(Reading reading, int unit) {
         if (reading.mgdl <= NotificationParser.LOW_MGDL) {
-            return context.getString(R.string.reading_low);
+            return french() ? "BAS" : "LOW";
         }
         // 401 est la valeur réservée à « HAUT » ; une vraie mesure en mmol/L garde sa valeur.
         if (reading.mgdl == NotificationParser.HIGH_MGDL && reading.glucose == (float) reading.mgdl) {
-            return context.getString(R.string.reading_high);
+            return french() ? "HAUT" : "HIGH";
         }
         boolean sourceIsMmol = Math.abs(reading.glucose - reading.mgdl) >= 0.5f;
         if (unit == Settings.UNIT_MGDL || (unit == Settings.UNIT_AUTO && !sourceIsMmol)) {
@@ -26,6 +25,11 @@ final class GlucoseFormat {
 
     static String mmol(int mgdl) {
         return decimal(mgdl / NotificationParser.MMOL_TO_MGDL);
+    }
+
+    /** Hors de strings.xml exprès : une traduction automatique de « BAS » ou « HAUT » pourrait tromper. */
+    private static boolean french() {
+        return Locale.getDefault().getLanguage().equals("fr");
     }
 
     /** Une décimale, avec la virgule ou le point du pays, et toujours des chiffres 0 à 9. */

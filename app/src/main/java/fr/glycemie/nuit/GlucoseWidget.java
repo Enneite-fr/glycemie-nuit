@@ -103,7 +103,7 @@ public class GlucoseWidget extends AppWidgetProvider {
         if (reading == null) {
             value.append("– – –");
         } else {
-            String number = GlucoseFormat.format(context, reading, settings.unit());
+            String number = GlucoseFormat.format(reading, settings.unit());
             time = new SimpleDateFormat("HH:mm", Locale.FRANCE).format(new Date(reading.time));
             description = context.getString(stale ? R.string.glucose_old : R.string.glucose_at, number, time);
             value.append(number);

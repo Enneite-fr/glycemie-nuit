@@ -168,10 +168,10 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
             night.setValue("– – –", "", NightLayout.COLOR_STALE);
             info = getString(R.string.waiting_for, settings.sourceLabel());
         } else if (stale) {
-            night.setValue(GlucoseFormat.format(this, reading, settings.unit()), "", NightLayout.COLOR_STALE);
+            night.setValue(GlucoseFormat.format(reading, settings.unit()), "", NightLayout.COLOR_STALE);
             info = getString(R.string.minutes_ago, (now - reading.time) / MINUTE_MS);
         } else {
-            night.setValue(GlucoseFormat.format(this, reading, settings.unit()), reading.trend.arrow, settings.colorOf(reading.mgdl));
+            night.setValue(GlucoseFormat.format(reading, settings.unit()), reading.trend.arrow, settings.colorOf(reading.mgdl));
             long unchanged = reading.time - GlucoseStore.unchangedSince(this);
             if (unchanged >= UNCHANGED_AFTER_MS) {
                 info = getString(R.string.unchanged_for, unchanged / MINUTE_MS);

@@ -166,7 +166,9 @@ public class SettingsActivity extends Activity {
             TextView view = text(names[i], i == tab ? COLOR_ACCENT : COLOR_HINT, 13);
             view.setPadding(dp(4), 0, dp(4), 0);
             view.setGravity(Gravity.CENTER);
-            view.setSingleLine();
+            // Un nom traduit peut être plus long : il rétrécit au lieu d'être coupé.
+            view.setMaxLines(1);
+            view.setAutoSizeTextTypeUniformWithConfiguration(6, 13, 1, TypedValue.COMPLEX_UNIT_SP);
             view.setSelected(i == tab);
             view.setBackgroundResource(selectable());
             view.setOnClickListener(v -> openTab(index));
@@ -247,7 +249,7 @@ public class SettingsActivity extends Activity {
         wallpaper.setVisibility(tab == TAB_WIDGET ? View.VISIBLE : View.GONE);
         Reading sample = new Reading(117, 117, Trend.FLAT, 0);
         preview.apply(settings);
-        preview.setValue(GlucoseFormat.format(this, sample, settings.unit()), sample.trend.arrow, settings.color());
+        preview.setValue(GlucoseFormat.format(sample, settings.unit()), sample.trend.arrow, settings.color());
         preview.clock.setText("22:59");
         preview.fit(previewFrame.getWidth(), previewFrame.getHeight(), settings);
     }

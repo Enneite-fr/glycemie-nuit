@@ -24,7 +24,9 @@ L'application FreeStyle Libre d'Abbott ne partage pas sa glycémie : passer par 
 
 ## Langues
 
-Les textes sont dans `app/src/main/res/values-*/strings.xml` : français, allemand, espagnol, italien, portugais, néerlandais, et anglais dans `values/`, utilisé pour toutes les autres langues. Pour en ajouter une, copier `values/strings.xml` dans un dossier `values-xx` et le traduire, sans les noms marqués `translatable="false"`. La compilation échoue s'il manque un texte.
+Tous les textes sont en français dans `app/src/main/res/values/strings.xml`. Pour les autres langues, la Play Console de Google les traduit à chaque version envoyée : rubrique « Grow users > Translations > App strings » de la console en anglais. L'application reste ainsi sans accès à Internet.
+
+L'APK des releases GitHub ne passe pas par Google Play : il est seulement en français. « BAS » et « HAUT » ne sont pas traduits automatiquement, pour éviter un contresens : ils deviennent « LOW » et « HIGH » hors du français.
 
 ## Origine du code
 
