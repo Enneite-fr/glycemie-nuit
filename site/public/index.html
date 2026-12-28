@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glycémie Nuit</title>
+<meta name="description" content="Application Android qui affiche votre glycémie en grand sur fond noir, à lire d'un coup d'œil la nuit. Sans compte, sans publicité et sans accès à Internet.">
+<link rel="canonical" href="https://glycemie-nuit.enneite.fr/">
+<meta name="theme-color" content="#111739">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Glycémie Nuit">
+<meta property="og:description" content="Votre glycémie en grand sur fond noir, à lire d'un coup d'œil la nuit.">
+<meta property="og:url" content="https://glycemie-nuit.enneite.fr/">
+<meta property="og:image" content="https://glycemie-nuit.enneite.fr/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="preload" href="/roboto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<svg class="reserve" aria-hidden="true" width="0" height="0">
+  <symbol id="fleche" viewBox="0 0 60 30"><path d="M2 15H56M42 3 56 15 42 27" fill="none" stroke="currentColor" stroke-width="4"/></symbol>
+</svg>
+
+<header class="bande">
+  <a class="marque" href="/"><img src="/icone.svg" alt="" width="36" height="36">Glycémie Nuit</a>
+  <nav aria-label="Navigation">
+    <a href="#widgets">Widgets</a>
+    <a href="#reglages">Réglages</a>
+    <a href="#compatibilite">Compatibilité</a>
+    <a href="https://github.com/Enneite-fr/glycemie-nuit">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="accueil">
+  <div class="texte">
+    <h1>Votre glycémie, lisible dans le noir</h1>
+    <p>Posez votre téléphone Android sur la table de nuit : la valeur, la tendance et l'heure se lisent d'un coup d'œil, sans éblouir. Un widget les affiche aussi sur votre écran d'accueil.</p>
+    <p class="boutons">
+      <a class="bouton" href="https://play.google.com/store/apps/details?id=fr.glycemie.nuit">Voir sur Google Play</a>
+      <a class="bouton second" href="https://github.com/Enneite-fr/glycemie-nuit">Code sur GitHub</a>
+    </p>
+    <p class="note">Glycémie Nuit n'est pas un dispositif médical. L'application ne sonne pas et ne vous alerte pas.</p>
+  </div>
+  <svg class="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="Un téléphone posé sur une table de nuit affiche 117, une flèche stable et l'heure, 03:12.">
+    <defs>
+      <linearGradient id="mur" x2="0" y2="1"><stop stop-color="#1a2352"/><stop offset="1" stop-color="#111739"/></linearGradient>
+      <linearGradient id="ciel" x2="0" y2="1"><stop stop-color="#2c3d86"/><stop offset="1" stop-color="#5368b4"/></linearGradient>
+      <linearGradient id="bois" x2="0" y2="1"><stop stop-color="#2b2550"/><stop offset="1" stop-color="#1a1738"/></linearGradient>
+      <linearGradient id="verre" x2="1"><stop stop-color="#8fa3e6" stop-opacity=".5"/><stop offset=".4" stop-color="#8fa3e6" stop-opacity=".12"/><stop offset="1" stop-color="#8fa3e6" stop-opacity=".35"/></linearGradient>
+      <radialGradient id="lueur"><stop stop-color="#93a4e8" stop-opacity=".34"/><stop offset="1" stop-color="#93a4e8" stop-opacity="0"/></radialGradient>
+      <clipPath id="vitre"><rect x="742" y="40" width="296" height="250"/></clipPath>
+    </defs>
+    <rect width="1200" height="700" fill="url(#mur)"/>
+    <!-- Fenêtre -->
+    <g clip-path="url(#vitre)">
+      <rect x="742" y="40" width="296" height="250" fill="url(#ciel)"/>
+      <circle cx="958" cy="172" r="36" fill="#f4ecd8"/><path d="M958 136a36 36 0 0 1 0 72 48 48 0 0 0 0-72Z" fill="#d9cdb8"/>
+      <g fill="#dfe6ff"><circle cx="782" cy="150" r="2.5"/><circle cx="838" cy="198" r="2"/><circle cx="806" cy="92" r="2"/><circle cx="1012" cy="112" r="2.5"/><circle cx="866" cy="138" r="2"/></g>
+      <path d="M742 262q50-34 104-14t100-8 92 10v60H742Z" fill="#26346f"/>
+      <path d="M742 280q80-24 150-6t146-10v40H742Z" fill="#1a2454"/>
+    </g>
+    <path d="M734 32h312v266H734ZM742 40v250h144V40ZM894 40v250h144V40Z" fill="#0c1130" fill-rule="evenodd"/>
+    <path d="M722 298h336v12H722Z" fill="#33417f"/><path d="M722 310h336v6H722Z" fill="#0c1130"/>
+    <!-- Table de nuit -->
+    <path d="M0 596h1200v104H0Z" fill="url(#bois)"/><path d="M0 596h1200v4H0Z" fill="#4a4180"/>
+    <ellipse cx="870" cy="470" rx="390" ry="240" fill="url(#lueur)"/>
+    <ellipse cx="870" cy="614" rx="270" ry="11" fill="#0d0b22"/>
+    <!-- Livres -->
+    <path d="M500 604h150v8H500Z" fill="#0d0b22"/>
+    <path d="M504 576h132v28H504Z" fill="#7a3346"/><path d="M620 576h16v28h-16Z" fill="#a64a5c"/><path d="M504 576h132v3H504Z" fill="#b65f6f"/>
+    <path d="M518 554h110v22H518Z" fill="#33548f"/><path d="M612 554h16v22h-16Z" fill="#4c73b5"/><path d="M518 554h110v3H518Z" fill="#7295d1"/>
+    <!-- Verre d'eau -->
+    <ellipse cx="1146" cy="608" rx="34" ry="6" fill="#0d0b22"/>
+    <path d="M1112 504h62l-7 102h-48Z" fill="url(#verre)"/><path d="M1115 540h56l-4 62h-48Z" fill="#7d94dd" fill-opacity=".35"/><ellipse cx="1143" cy="540" rx="28" ry="4" fill="#b9c7f7" fill-opacity=".6"/><ellipse cx="1143" cy="504" rx="31" ry="4" fill="none" stroke="#b9c7f7" stroke-width="2"/>
+    <!-- Téléphone sur son support -->
+    <path d="M752 606l18-40h200l18 40Z" fill="#0a0c1f"/><path d="M752 606h236v5H752Z" fill="#39457f"/>
+    <rect x="644" y="352" width="452" height="226" rx="28" fill="#4b5890"/>
+    <rect x="647" y="355" width="446" height="221" rx="26" fill="#14182f"/>
+    <rect x="655" y="363" width="430" height="205" rx="19"/>
+    <circle cx="670" cy="465" r="4" fill="#161a2e"/>
+    <g class="chiffres"><text x="840" y="492" text-anchor="middle" font-size="124" font-weight="300" fill="#e0e0e0">117</text>
+    <text x="870" y="546" text-anchor="middle" font-size="42" fill="#8a8a8a">03:12</text></g>
+    <path d="M970 458h52M1009 447l13 11-13 11" fill="none" stroke="#e0e0e0" stroke-width="4"/>
+  </svg>
+</section>
+
+<section class="bande seuils">
+  <h2>La couleur vous situe tout de suite</h2>
+  <p class="intro">Vous choisissez le seuil bas, le seuil haut et la couleur de chacun. Les valeurs s'affichent en mg/dL ou en mmol/L.</p>
+  <div class="trois">
+    <figure class="bas"><div class="ecran"><p>64<svg class="descend" aria-label="en baisse" role="img"><use href="#fleche"/></svg></p><time>03:12</time></div><figcaption>Sous le seuil bas</figcaption></figure>
+    <figure><div class="ecran"><p>117<svg aria-label="stable" role="img"><use href="#fleche"/></svg></p><time>03:12</time></div><figcaption>Entre les deux seuils</figcaption></figure>
+    <figure class="haut"><div class="ecran"><p>212<svg class="monte" aria-label="en hausse" role="img"><use href="#fleche"/></svg></p><time>03:12</time></div><figcaption>Au-dessus du seuil haut</figcaption></figure>
+  </div>
+</section>
+
+<section class="bande reglages" id="reglages">
+  <div>
+    <h2>Pensée pour une chambre sombre</h2>
+    <dl>
+      <dt>Noir absolu</dt><dd>Sur un écran OLED, le fond reste vraiment éteint. La luminosité descend jusqu'à 1 %.</dd>
+      <dt>Écran ménagé</dt><dd>L'affichage se décale chaque minute pour limiter le marquage des pixels.</dd>
+      <dt>Écran noir complet</dt><dd>Deux touchers rapides éteignent tout, un seul rallume.</dd>
+      <dt>À votre goût</dt><dd>Police, taille et couleur se règlent séparément pour la glycémie et pour l'heure.</dd>
+    </dl>
+  </div>
+  <figure><img src="/reglages.webp" width="1200" height="592" loading="lazy" alt="Écran des paramètres : aperçu à gauche, réglages de la police, de la taille, de la couleur, de l'unité et de la flèche à droite."><figcaption>Les réglages, avec leur aperçu en direct</figcaption></figure>
+</section>
+
+<section class="bande widgets" id="widgets">
+  <h2>En widget, sans ouvrir l'application</h2>
+  <p class="intro">La dernière glycémie, sa tendance et l'heure de la mesure restent visibles sur votre téléphone, de jour comme de nuit.</p>
+  <div class="deux">
+    <div>
+      <div class="fond accueil-tel">
+        <div class="widget"><p>117<svg aria-label="stable" role="img"><use href="#fleche"/></svg></p><time>22:59</time></div>
+        <div class="widget clair"><p>117<svg class="monte" aria-label="en hausse" role="img"><use href="#fleche"/></svg></p><time>22:59</time></div>
+        <div class="widget bas"><p>64<svg class="descend" aria-label="en baisse" role="img"><use href="#fleche"/></svg></p><time>22:59</time></div>
+        <div class="widget ancien"><p><s>117</s></p><time>22:47</time></div>
+      </div>
+      <h3>Sur l'écran d'accueil</h3>
+      <ul>
+        <li>Couleur du fond et transparence au choix</li>
+        <li>Couleur du texte, avec ou sans vos couleurs de seuil</li>
+        <li>Flèche de tendance et heure, à afficher ou à masquer</li>
+        <li>Valeur barrée quand elle a plus de 10 minutes : ne vous y fiez pas</li>
+      </ul>
+    </div>
+    <div>
+      <div class="fond verrou">
+        <time class="horloge">22:59</time>
+        <div class="widget"><p>117<svg aria-label="stable" role="img"><use href="#fleche"/></svg></p><time>22:59</time></div>
+      </div>
+      <h3>Sur l'écran de verrouillage des Samsung récents</h3>
+      <ul>
+        <li>Visible aussi sur l'Always On Display</li>
+        <li>Deux tailles : 1×1 et 2×1</li>
+        <li>Couleur imposée par Samsung, celle de l'horloge</li>
+        <li>Vérifié sur un Galaxy S25 Ultra ; Samsung ne documente pas cette possibilité</li>
+        <li>Votre glycémie s'y lit sans déverrouiller le téléphone</li>
+      </ul>
+    </div>
+  </div>
+  <p><strong>Pour l'ajouter :</strong> faites un appui long sur l'écran d'accueil ou de verrouillage, touchez Widgets, puis Glycémie Nuit.</p>
+</section>
+
+<section class="bande sources" id="compatibilite">
+  <h2>Elle s'appuie sur l'application de votre capteur</h2>
+  <p class="intro">Glycémie Nuit ne mesure rien et ne se connecte à aucun capteur. Il vous faut Android 8.1 ou plus récent et, sur le même téléphone, une application compatible qui affiche déjà votre glycémie.</p>
+  <div class="deux">
+    <div><h3>CamAPS FX, Dexcom</h3><p>La valeur est lue dans la notification de l'application. Vous pouvez aussi essayer une autre application qui affiche la glycémie dans sa notification.</p></div>
+    <div><h3>Juggluco, GlucoDataHandler, xDrip+</h3><p>La valeur est reçue directement, une fois le partage activé dans ces applications.</p></div>
+  </div>
+  <p><strong>FreeStyle Libre :</strong> l'application d'Abbott ne partage pas sa glycémie. Passez par Juggluco ou GlucoDataHandler.</p>
+</section>
+
+<section class="bande garanties">
+  <div>
+    <h2>Vos données restent sur votre téléphone</h2>
+    <p>L'application n'a pas accès à Internet. Elle ne contient ni compte, ni publicité, et ignore les notifications des applications que vous n'avez pas choisies.</p>
+    <p><a href="https://enneite-fr.github.io/glycemie-nuit/">Politique de confidentialité</a></p>
+  </div>
+  <div>
+    <h2>Gardez toujours vos alarmes</h2>
+    <p>Glycémie Nuit ne permet pas de diagnostiquer, traiter ou prévenir une maladie. La valeur affichée peut être en retard, fausse ou absente. Pour toute décision de traitement, fiez-vous à votre application d'origine, à ses alarmes et à l'avis d'un professionnel de santé.</p>
+  </div>
+</section>
+</main>
+
+<footer class="bande">
+  <p class="boutons">
+    <a class="bouton" href="https://play.google.com/store/apps/details?id=fr.glycemie.nuit">Voir sur Google Play</a>
+    <a class="bouton second" href="https://github.com/Enneite-fr/glycemie-nuit">Code sur GitHub</a>
+  </p>
+  <p class="note">Application indépendante, ni éditée, ni approuvée, ni soutenue par les fabricants des applications et des capteurs cités, dont les noms appartiennent à leurs propriétaires. Google Play est une marque de Google LLC. Les valeurs montrées sur cette page sont des exemples.</p>
+</footer>
+</body>
+</html>
