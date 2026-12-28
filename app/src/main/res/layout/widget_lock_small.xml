@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:text="En attente"
+            android:text="@string/waiting"
             android:textColor="@android:color/white"
             android:textSize="12sp"/>
     </LinearLayout>

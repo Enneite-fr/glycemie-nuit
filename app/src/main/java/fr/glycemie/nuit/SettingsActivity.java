@@ -28,7 +28,6 @@ import android.widget.Switch;
 import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.TreeMap;
 import java.util.function.IntConsumer;
 
@@ -39,7 +38,6 @@ public class SettingsActivity extends Activity {
     private static final int COLOR_HINT = 0xFF9E9E9E;
     private static final int COLOR_ACCENT = 0xFFFFAB40;
     private static final int COLOR_LINE = 0xFF333333;
-    static final String[] TABS = {"Glycémie", "Seuils", "Heure", "Écran", "Widget", "Source"};
     private static final int TAB_WIDGET = 4;
     private Settings settings;
     private ScrollView scroll;
@@ -81,8 +79,8 @@ public class SettingsActivity extends Activity {
         // L'aperçu reste visible pendant les réglages : au-dessus en portrait, à gauche en paysage.
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.VERTICAL);
-        TextView back = text("‹  Paramètres", COLOR_TEXT, 20);
-        back.setContentDescription("Retour");
+        TextView back = text("‹  " + getString(R.string.settings), COLOR_TEXT, 20);
+        back.setContentDescription(getString(R.string.back));
         back.setGravity(Gravity.CENTER_VERTICAL);
         back.setPadding(dp(24), 0, dp(24), 0);
         back.setBackgroundResource(selectable());
@@ -162,12 +160,15 @@ public class SettingsActivity extends Activity {
 
     private void build() {
         tabs.removeAllViews();
-        for (int i = 0; i < TABS.length; i++) {
+        String[] names = getResources().getStringArray(R.array.tabs);
+        for (int i = 0; i < names.length; i++) {
             int index = i;
-            TextView view = text(TABS[i], i == tab ? COLOR_ACCENT : COLOR_HINT, 13);
+            TextView view = text(names[i], i == tab ? COLOR_ACCENT : COLOR_HINT, 13);
             view.setPadding(dp(4), 0, dp(4), 0);
             view.setGravity(Gravity.CENTER);
-            view.setSingleLine();
+            // Un nom traduit peut être plus long : il rétrécit au lieu d'être coupé.
+            view.setMaxLines(1);
+            view.setAutoSizeTextTypeUniformWithConfiguration(6, 13, 1, TypedValue.COMPLEX_UNIT_SP);
             view.setSelected(i == tab);
             view.setBackgroundResource(selectable());
             view.setOnClickListener(v -> openTab(index));
@@ -178,59 +179,55 @@ public class SettingsActivity extends Activity {
             line.setBackgroundColor(i == tab ? COLOR_ACCENT : COLOR_LINE);
             cell.addView(line, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(i == tab ? 2 : 1)));
             // Largeur selon le libellé, pour que les six tiennent sur un écran étroit.
-            tabs.addView(cell, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, view.getPaint().measureText(TABS[i]) + dp(8)));
+            tabs.addView(cell, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, view.getPaint().measureText(names[i]) + dp(8)));
         }
         list.removeAllViews();
         switch (tab) {
             case 0:
                 addFont("font", settings.font());
-                addSlider("Taille", "textSize", settings.textSize(), 50, 150, null);
-                addColor("Couleur", "valueColor", settings.color());
-                addChoice("Unité", "unit", new String[] {"Celle de la source", "mg/dL", "mmol/L"}, settings.unit());
-                addSwitch("Flèche de tendance", "showArrow", settings.showArrow());
+                addSlider(R.string.size, "textSize", settings.textSize(), 50, 150, null);
+                addColor(R.string.color, "valueColor", settings.color());
+                addChoice(R.string.unit, "unit", R.array.units, settings.unit());
+                addSwitch(R.string.trend_arrow, "showArrow", settings.showArrow());
                 break;
             case 1:
-                addThreshold("Seuil hypo", "En dessous de ", "low", settings.low(), Settings.LOW_MIN, Settings.LOW_MAX);
-                addColor("Couleur en hypo", "lowColor", settings.lowColor());
-                addThreshold("Seuil hyper", "Au-dessus de ", "high", settings.high(), Settings.HIGH_MIN, Settings.HIGH_MAX);
-                addColor("Couleur en hyper", "highColor", settings.highColor());
-                addText("Ces seuils changent seulement la couleur. Glycémie Nuit ne sonne pas : garder les alarmes de l'application d'origine.", COLOR_HINT, 14);
+                addThreshold(R.string.low_threshold, R.string.low_meaning, "low", settings.low(), Settings.LOW_MIN, Settings.LOW_MAX);
+                addColor(R.string.low_color, "lowColor", settings.lowColor());
+                addThreshold(R.string.high_threshold, R.string.high_meaning, "high", settings.high(), Settings.HIGH_MIN, Settings.HIGH_MAX);
+                addColor(R.string.high_color, "highColor", settings.highColor());
+                addNote(R.string.thresholds_note);
                 break;
             case 2:
-                addSwitch("Afficher l'heure", "showClock", settings.showClock());
+                addSwitch(R.string.show_clock, "showClock", settings.showClock());
                 addFont("clockFont", settings.clockFont());
-                addSlider("Taille", "clockSize", settings.clockSize(), 50, 250, null);
-                addColor("Couleur", "clockArgb", settings.clockColor());
+                addSlider(R.string.size, "clockSize", settings.clockSize(), 50, 250, null);
+                addColor(R.string.color, "clockArgb", settings.clockColor());
                 break;
             case 3:
-                addSlider("Luminosité de nuit", "nightBrightness", settings.nightBrightness(), 1, 50, this::previewBrightness);
+                addSlider(R.string.night_brightness, "nightBrightness", settings.nightBrightness(), 1, 50, this::previewBrightness);
                 addBlackScreen();
-                addText("Écran noir : tous les pixels s'éteignent, un toucher rallume. Deux touchers rapides passent en noir tout de suite. "
-                        + "La glycémie n'est alors plus visible, même en hypo.\n\nPour protéger l'écran OLED, le fond est en noir absolu, l'affichage se décale chaque minute "
-                        + "et le pignon disparaît après 15 secondes. Toucher l'écran pour le revoir.", COLOR_HINT, 14);
+                addNote(R.string.screen_note);
                 break;
             case TAB_WIDGET:
-                addColor("Couleur du fond", "widgetBackground", settings.widgetBackground());
-                addSlider("Transparence du fond", "widgetTransparency", settings.widgetTransparency(), 0, 100, null);
-                addColor("Couleur du texte", "widgetTextColor", settings.widgetTextColor());
-                addSwitch("Couleurs hypo et hyper", "widgetAlertColors", settings.widgetAlertColors());
-                addSwitch("Flèche de tendance", "widgetArrow", settings.widgetArrow());
-                addSwitch("Heure de la mesure", "widgetTime", settings.widgetTime());
-                addRow("Ajouter à l'écran d'accueil", null, view -> addWidget());
-                addText("Sur l'écran d'accueil : appui long, Widgets, Glycémie Nuit.\n\nSur l'écran de verrouillage et l'AOD d'un Samsung récent : appui long sur l'écran "
-                        + "de verrouillage, Widgets, Glycémie Nuit. Samsung y impose la couleur de l'horloge, sans fond. La glycémie y est visible sans déverrouiller.\n\n"
-                        + "Barrée, la valeur a plus de 10 minutes : ne pas s'y fier.", COLOR_HINT, 14);
+                addColor(R.string.widget_background, "widgetBackground", settings.widgetBackground());
+                addSlider(R.string.widget_transparency, "widgetTransparency", settings.widgetTransparency(), 0, 100, null);
+                addColor(R.string.widget_text_color, "widgetTextColor", settings.widgetTextColor());
+                addSwitch(R.string.widget_alert_colors, "widgetAlertColors", settings.widgetAlertColors());
+                addSwitch(R.string.trend_arrow, "widgetArrow", settings.widgetArrow());
+                addSwitch(R.string.widget_time, "widgetTime", settings.widgetTime());
+                addRow(R.string.widget_add, null, view -> addWidget());
+                addNote(R.string.widget_note);
                 break;
             default:
-                addRow("Application", settings.sourceLabel(), view -> chooseSource());
-                addRow("Comment la configurer", null, view -> showHelp());
+                addRow(R.string.source_application, settings.sourceLabel(), view -> chooseSource());
+                addRow(R.string.source_setup, null, view -> showHelp());
                 if (settings.source().usesNotifications) {
                     boolean access = CamApsListener.hasAccess(this);
-                    addRow("Accès aux notifications", access ? "Autorisé" : "Non autorisé : toucher pour l'activer", access ? COLOR_TEXT : COLOR_ACCENT,
+                    addRow(R.string.notification_access, getString(access ? R.string.allowed : R.string.not_allowed), access ? COLOR_TEXT : COLOR_ACCENT,
                             view -> AccessDialog.show(this, settings));
                 }
-                addRow("Confidentialité", null, view -> showText("Politique de confidentialité", R.string.privacy));
-                addRow("À propos", null, view -> showText("À propos", R.string.about));
+                addRow(R.string.privacy_title, null, view -> showText(R.string.privacy_policy, R.string.privacy));
+                addRow(R.string.about_title, null, view -> showText(R.string.about_title, R.string.about));
         }
         updatePreview();
     }
@@ -261,8 +258,8 @@ public class SettingsActivity extends Activity {
         AppWidgetManager manager = getSystemService(AppWidgetManager.class);
         if (manager == null || !manager.isRequestPinAppWidgetSupported()
                 || !manager.requestPinAppWidget(new ComponentName(this, GlucoseWidget.class), null, null)) {
-            new AlertDialog.Builder(this).setMessage("Votre écran d'accueil ne permet pas de l'ajouter d'ici. Faire un appui long sur l'écran d'accueil, puis Widgets, Glycémie Nuit.")
-                    .setPositiveButton("Fermer", null).show();
+            new AlertDialog.Builder(this).setMessage(R.string.widget_add_failed)
+                    .setPositiveButton(R.string.close, null).show();
         }
     }
 
@@ -274,17 +271,18 @@ public class SettingsActivity extends Activity {
             }
         }
         int current = selected;
-        String value = current == 0 ? "Jamais" : "Après " + Settings.BLACK_AFTER_NAMES[current] + " sans toucher";
-        addRow("Écran noir automatique", value, view -> new AlertDialog.Builder(this).setTitle("Écran noir automatique")
-                .setSingleChoiceItems(Settings.BLACK_AFTER_NAMES, current, (dialog, which) -> {
+        String[] delays = getResources().getStringArray(R.array.delays);
+        String value = current == 0 ? getString(R.string.never) : getString(R.string.after_delay, delays[current]);
+        addRow(R.string.black_screen, value, view -> new AlertDialog.Builder(this).setTitle(R.string.black_screen)
+                .setSingleChoiceItems(delays, current, (dialog, which) -> {
                     dialog.dismiss();
                     settings.set("blackAfter", Settings.BLACK_AFTER[which]);
                     build();
                 })
-                .setNegativeButton("Annuler", null).show());
+                .setNegativeButton(R.string.cancel, null).show());
     }
 
-    private void addColor(String title, String key, int color) {
+    private void addColor(int title, String key, int color) {
         LinearLayout row = addRow(title, null, COLOR_TEXT, view -> chooseColor(title, key, color));
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.getChildAt(0).setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
@@ -294,7 +292,7 @@ public class SettingsActivity extends Activity {
     }
 
     /** Couleurs de base à toucher, et sélecteur complet dessous ; rien n'est gardé avant « Valider ». */
-    private void chooseColor(String title, String key, int color) {
+    private void chooseColor(int title, String key, int color) {
         int[] chosen = {color};
         boolean widget = key.startsWith("widget");
         boolean background = key.equals("widgetBackground");
@@ -334,7 +332,7 @@ public class SettingsActivity extends Activity {
             }
             int value = palette[i];
             swatches[i] = new View(this);
-            swatches[i].setContentDescription(String.format("Couleur #%06X", value & 0xFFFFFF));
+            swatches[i].setContentDescription(getString(R.string.color_value, String.format("#%06X", value & 0xFFFFFF)));
             swatches[i].setOnClickListener(view -> {
                 chosen[0] = value;
                 picker.setColor(value);
@@ -357,11 +355,11 @@ public class SettingsActivity extends Activity {
         ScrollView holder = new ScrollView(this);
         holder.addView(content);
         new AlertDialog.Builder(this).setTitle(title).setView(holder)
-                .setPositiveButton("Valider", (dialog, which) -> {
+                .setPositiveButton(R.string.ok, (dialog, which) -> {
                     settings.set(key, chosen[0]);
                     build();
                 })
-                .setNegativeButton("Annuler", null).show();
+                .setNegativeButton(R.string.cancel, null).show();
     }
 
     private GradientDrawable circle(int color, boolean selected) {
@@ -373,37 +371,38 @@ public class SettingsActivity extends Activity {
     }
 
     private void addFont(String key, int selected) {
-        addRow("Police", Settings.FONT_NAMES[selected], view -> {
-            ArrayAdapter<String> fonts = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_single_choice, Settings.FONT_NAMES) {
+        String[] names = getResources().getStringArray(R.array.fonts);
+        addRow(R.string.font, names[selected], view -> {
+            ArrayAdapter<String> fonts = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_single_choice, names) {
                 @Override
                 public View getView(int position, View recycled, ViewGroup parent) {
                     TextView row = (TextView) super.getView(position, recycled, parent);
                     row.setTypeface(Settings.typeface(position));
-                    row.setText(Settings.FONT_NAMES[position] + "   123");
+                    row.setText(names[position] + "   123");
                     return row;
                 }
             };
-            new AlertDialog.Builder(this).setTitle("Police")
+            new AlertDialog.Builder(this).setTitle(R.string.font)
                     .setSingleChoiceItems(fonts, selected, (dialog, which) -> {
                         dialog.dismiss();
                         settings.set(key, which);
                         build();
                     })
-                    .setNegativeButton("Annuler", null).show();
+                    .setNegativeButton(R.string.cancel, null).show();
         });
     }
 
-    private void addThreshold(String title, String meaning, String key, int value, int min, int max) {
+    private void addThreshold(int title, int meaning, String key, int value, int min, int max) {
         boolean mmol = settings.unit() == Settings.UNIT_MMOL;
-        String unit = mmol ? " mmol/L" : " mg/dL";
-        addRow(title, meaning + (mmol ? GlucoseFormat.mmol(value) : value) + unit, view -> {
+        String unit = mmol ? "mmol/L" : "mg/dL";
+        addRow(title, getString(meaning, (mmol ? GlucoseFormat.mmol(value) : value) + " " + unit), view -> {
             // En mmol/L, le sélecteur avance par dixième.
             int first = mmol ? (int) Math.ceil(min * 10 / NotificationParser.MMOL_TO_MGDL) : min;
             int last = mmol ? (int) Math.floor(max * 10 / NotificationParser.MMOL_TO_MGDL) : max;
             int current = mmol ? Math.round(value * 10 / NotificationParser.MMOL_TO_MGDL) : value;
             String[] labels = new String[last - first + 1];
             for (int i = 0; i < labels.length; i++) {
-                labels[i] = mmol ? String.format(Locale.FRANCE, "%.1f", (first + i) / 10f) : String.valueOf(first + i);
+                labels[i] = mmol ? GlucoseFormat.decimal((first + i) / 10f) : String.valueOf(first + i);
             }
             NumberPicker picker = new NumberPicker(this);
             picker.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
@@ -412,12 +411,12 @@ public class SettingsActivity extends Activity {
             picker.setDisplayedValues(labels);
             picker.setWrapSelectorWheel(false);
             picker.setValue(current);
-            new AlertDialog.Builder(this).setTitle(title + " (" + unit.trim() + ")").setView(picker)
-                    .setPositiveButton("Valider", (dialog, which) -> {
+            new AlertDialog.Builder(this).setTitle(getString(title) + " (" + unit + ")").setView(picker)
+                    .setPositiveButton(R.string.ok, (dialog, which) -> {
                         settings.set(key, mmol ? Math.round(picker.getValue() * NotificationParser.MMOL_TO_MGDL / 10) : picker.getValue());
                         build();
                     })
-                    .setNegativeButton("Annuler", null).show();
+                    .setNegativeButton(R.string.cancel, null).show();
         });
     }
 
@@ -425,9 +424,9 @@ public class SettingsActivity extends Activity {
         Source[] sources = Source.values();
         String[] labels = new String[sources.length];
         for (int i = 0; i < sources.length; i++) {
-            labels[i] = sources[i].label;
+            labels[i] = getString(sources[i].label);
         }
-        new AlertDialog.Builder(this).setTitle("Source des données")
+        new AlertDialog.Builder(this).setTitle(R.string.source_choose)
                 .setSingleChoiceItems(labels, settings.source().ordinal(), (dialog, which) -> {
                     dialog.dismiss();
                     if (sources[which] == Source.OTHER) {
@@ -436,7 +435,7 @@ public class SettingsActivity extends Activity {
                         selectSource(sources[which], "", "");
                     }
                 })
-                .setNegativeButton("Annuler", null).show();
+                .setNegativeButton(R.string.cancel, null).show();
     }
 
     private void chooseOtherApp() {
@@ -450,9 +449,9 @@ public class SettingsActivity extends Activity {
             }
         }
         List<String> labels = new ArrayList<>(apps.keySet());
-        new AlertDialog.Builder(this).setTitle("Autre application")
+        new AlertDialog.Builder(this).setTitle(R.string.source_other)
                 .setItems(labels.toArray(new String[0]), (dialog, which) -> selectSource(Source.OTHER, apps.get(labels.get(which)), labels.get(which)))
-                .setNegativeButton("Annuler", null).show();
+                .setNegativeButton(R.string.cancel, null).show();
     }
 
     private void selectSource(Source source, String otherPackage, String otherLabel) {
@@ -463,15 +462,15 @@ public class SettingsActivity extends Activity {
 
     private void showHelp() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this).setTitle(settings.sourceLabel())
-                .setMessage(settings.source().help).setPositiveButton("Fermer", null);
+                .setMessage(settings.source().help).setPositiveButton(R.string.close, null);
         if (settings.source().usesNotifications && !CamApsListener.hasAccess(this)) {
-            builder.setNeutralButton("Autoriser les notifications", (dialog, which) -> AccessDialog.show(this, settings));
+            builder.setNeutralButton(R.string.allow_notifications, (dialog, which) -> AccessDialog.show(this, settings));
         }
         builder.show();
     }
 
-    private void showText(String title, int text) {
-        new AlertDialog.Builder(this).setTitle(title).setMessage(text).setPositiveButton("Fermer", null).show();
+    private void showText(int title, int text) {
+        new AlertDialog.Builder(this).setTitle(title).setMessage(text).setPositiveButton(R.string.close, null).show();
     }
 
     /** Montre la luminosité choisie pendant le réglage ; une valeur négative rétablit celle de cet écran. */
@@ -485,8 +484,8 @@ public class SettingsActivity extends Activity {
         getWindow().setAttributes(attributes);
     }
 
-    private void addText(String text, int color, int size) {
-        TextView view = text(text, color, size);
+    private void addNote(int note) {
+        TextView view = text(getString(note), COLOR_HINT, 14);
         view.setPadding(dp(24), dp(8), dp(24), dp(16));
         list.addView(view);
     }
@@ -499,17 +498,17 @@ public class SettingsActivity extends Activity {
         return view;
     }
 
-    private void addRow(String title, String value, View.OnClickListener action) {
+    private void addRow(int title, String value, View.OnClickListener action) {
         addRow(title, value, COLOR_TEXT, action);
     }
 
-    private LinearLayout addRow(String title, String value, int color, View.OnClickListener action) {
+    private LinearLayout addRow(int title, String value, int color, View.OnClickListener action) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(dp(56));
         row.setPadding(dp(24), dp(8), dp(24), dp(8));
-        row.addView(text(title, color, 17));
+        row.addView(text(getString(title), color, 17));
         if (value != null) {
             row.addView(text(value, COLOR_HINT, 14));
         }
@@ -519,17 +518,18 @@ public class SettingsActivity extends Activity {
         return row;
     }
 
-    private void addChoice(String title, String key, String[] names, int selected) {
+    private void addChoice(int title, String key, int choices, int selected) {
+        String[] names = getResources().getStringArray(choices);
         addRow(title, names[selected], view -> new AlertDialog.Builder(this).setTitle(title)
                 .setSingleChoiceItems(names, selected, (dialog, which) -> {
                     dialog.dismiss();
                     settings.set(key, which);
                     build();
                 })
-                .setNegativeButton("Annuler", null).show());
+                .setNegativeButton(R.string.cancel, null).show());
     }
 
-    private void addSwitch(String title, String key, boolean checked) {
+    private void addSwitch(int title, String key, boolean checked) {
         Switch view = new Switch(this);
         view.setText(title);
         view.setTextColor(COLOR_TEXT);
@@ -545,8 +545,9 @@ public class SettingsActivity extends Activity {
     }
 
     /** Curseur au pourcent près, avec deux boutons pour ajuster d'une unité. */
-    private void addSlider(String title, String key, int value, int min, int max, IntConsumer preview) {
-        TextView label = text(title + " : " + value + " %", COLOR_TEXT, 17);
+    private void addSlider(int titleId, String key, int value, int min, int max, IntConsumer preview) {
+        String title = getString(titleId);
+        TextView label = text(getString(R.string.slider_value, title, value), COLOR_TEXT, 17);
         label.setPadding(dp(24), dp(12), dp(24), 0);
         list.addView(label);
         SeekBar bar = new SeekBar(this);
@@ -559,7 +560,7 @@ public class SettingsActivity extends Activity {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 int chosen = min + progress;
-                label.setText(title + " : " + chosen + " %");
+                label.setText(getString(R.string.slider_value, title, chosen));
                 settings.set(key, chosen);
                 updatePreview();
                 if (dragging && preview != null) {
@@ -586,9 +587,9 @@ public class SettingsActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(12), 0, dp(12), 0);
-        row.addView(stepButton("−", "Diminuer : " + title, bar, -1), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        row.addView(stepButton("−", getString(R.string.decrease, title), bar, -1), new LinearLayout.LayoutParams(dp(48), dp(48)));
         row.addView(bar, new LinearLayout.LayoutParams(0, dp(48), 1));
-        row.addView(stepButton("+", "Augmenter : " + title, bar, 1), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        row.addView(stepButton("+", getString(R.string.increase, title), bar, 1), new LinearLayout.LayoutParams(dp(48), dp(48)));
         list.addView(row);
     }
 

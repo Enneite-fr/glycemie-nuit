@@ -2,18 +2,18 @@ package fr.glycemie.nuit;
 
 /** Application d'où vient la glycémie affichée. */
 public enum Source {
-    CAMAPS("CamAPS FX", true, "Lue dans la notification permanente de CamAPS FX. Si CamAPS ne donne plus rien depuis 15 minutes, xDrip+ prend le relais s'il est configuré."),
-    DEXCOM("Dexcom", true, "G6, G7, ONE, ONE+ et Stelo. Lue dans la notification de l'application Dexcom, qui doit rester activée dans Android."),
-    JUGGLUCO("Juggluco", false, "Dans Juggluco : Paramètres, Données à échanger, « Glucodata », puis cocher Glycémie Nuit."),
-    LIBRE("FreeStyle Libre", false, "L'application d'Abbott ne partage pas sa glycémie avec les autres applications. Il faut passer par l'une de ces deux applications :\n\n• GlucoDataHandler, qui suit LibreLinkUp : activer « Transférer les valeurs de glycémie », diffusion glucodata, et choisir Glycémie Nuit.\n\n• Juggluco, qui lit directement le capteur : Paramètres, Données à échanger, « Glucodata », puis cocher Glycémie Nuit."),
-    XDRIP("xDrip+", false, "Dans xDrip+ : Paramètres, Inter-app settings, activer « Broadcast locally » et « Compatible Broadcast ». Dans « Identify receiver », ajouter fr.glycemie.nuit."),
-    OTHER("Autre application", true, "Lue dans la notification de l'application choisie, si elle y affiche la glycémie seule (par exemple Eversense, Guardian ou AiDEX). Vérifier que la valeur affichée est la bonne.");
+    CAMAPS(R.string.source_camaps, true, R.string.help_camaps),
+    DEXCOM(R.string.source_dexcom, true, R.string.help_dexcom),
+    JUGGLUCO(R.string.source_juggluco, false, R.string.help_juggluco),
+    LIBRE(R.string.source_libre, false, R.string.help_libre),
+    XDRIP(R.string.source_xdrip, false, R.string.help_xdrip),
+    OTHER(R.string.source_other, true, R.string.help_other);
 
-    public final String label;
+    public final int label;
     public final boolean usesNotifications;
-    public final String help;
+    public final int help;
 
-    Source(String label, boolean usesNotifications, String help) {
+    Source(int label, boolean usesNotifications, int help) {
         this.label = label;
         this.usesNotifications = usesNotifications;
         this.help = help;

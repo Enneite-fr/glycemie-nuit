@@ -27,7 +27,7 @@ class ColorPicker extends View {
         this.minValue = minValue;
         this.listener = listener;
         density = getResources().getDisplayMetrics().density;
-        setContentDescription("Sélecteur de couleur");
+        setContentDescription(context.getString(R.string.color_picker));
         setColor(color);
     }
 

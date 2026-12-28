@@ -1,5 +1,10 @@
 # Versions
 
+## 2.8
+
+- L'application est prête pour la traduction automatique de Google Play. L'APK de cette page reste en français.
+- Sur un téléphone qui n'est pas en français, « BAS » et « HAUT » s'affichent « LOW » et « HIGH », et les valeurs en mmol/L suivent le point ou la virgule du pays.
+
 ## 2.7
 
 - Widget pour l'écran d'accueil : glycémie, flèche de tendance et heure de la mesure, avec couleur et transparence du fond, couleur du texte et flèche au choix (onglet « Widget »).

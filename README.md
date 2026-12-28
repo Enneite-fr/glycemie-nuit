@@ -22,6 +22,12 @@ Application Android qui affiche en grand, sur fond noir, la glycémie d'une autr
 
 L'application FreeStyle Libre d'Abbott ne partage pas sa glycémie : passer par Juggluco (lecture directe du capteur) ou GlucoDataHandler (LibreLinkUp).
 
+## Langues
+
+Tous les textes sont en français dans `app/src/main/res/values/strings.xml`. Pour les autres langues, la Play Console de Google les traduit à chaque version envoyée : rubrique « Grow users > Translations > App strings » de la console en anglais. L'application reste ainsi sans accès à Internet.
+
+L'APK des releases GitHub ne passe pas par Google Play : il est seulement en français. « BAS » et « HAUT » ne sont pas traduits automatiquement, pour éviter un contresens : ils deviennent « LOW » et « HIGH » hors du français.
+
 ## Origine du code
 
 Le code a été reconstitué à partir de l'APK 2.0 (décompilation), les sources d'origine n'étant pas disponibles. Des noms de variables et des commentaires d'origine sont donc perdus.

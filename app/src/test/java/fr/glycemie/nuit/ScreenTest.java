@@ -155,7 +155,7 @@ public class ScreenTest {
     private void renderTabs(String name) throws Exception {
         SettingsActivity activity = Robolectric.buildActivity(SettingsActivity.class).setup().get();
         View decor = activity.getWindow().getDecorView();
-        for (int i = 0; i < SettingsActivity.TABS.length; i++) {
+        for (int i = 0; i < activity.getResources().getStringArray(R.array.tabs).length; i++) {
             activity.openTab(i);
             idle(100);
             PopupTest.render(decor, name + i);
