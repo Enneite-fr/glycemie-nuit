@@ -2,6 +2,10 @@
 
 Application Android qui affiche en grand, sur fond noir, la glycémie d'une autre application (CamAPS FX, Dexcom, Juggluco, xDrip+…), pour la nuit.
 
+[Site](https://glycemie-nuit.enneite.fr) · [Télécharger l'APK](https://github.com/Enneite-fr/glycemie-nuit/releases/latest) · [Politique de confidentialité](https://enneite-fr.github.io/glycemie-nuit/)
+
+![Glycémie Nuit affiche 117, une flèche stable et l'heure sur fond noir](play-store/images/capture-1-nuit.png)
+
 > Affichage de confort uniquement : pour toute décision de traitement, se fier à l'application d'origine et à ses alarmes.
 
 ## Utilisation
@@ -52,7 +56,13 @@ L'APK est testé, signé et joint à la release. Le fichier AAB à envoyer dans 
 
 ## Site de présentation
 
-La page de https://glycemie-nuit.enneite.fr et sa configuration nginx sont dans `site/`, avec la marche à suivre dans `site/README.md`.
+Le dossier `site/` contient la page de https://glycemie-nuit.enneite.fr, en HTML et CSS, sans compilation :
+
+- `public/` : les fichiers à servir ;
+- `nginx/glycemie-nuit.conf` : le bloc `server` à ajouter à un nginx partagé avec d'autres sites ;
+- `compose.yaml` : un conteneur nginx prêt à l'emploi, si aucun n'est déjà en place.
+
+La mise en place est décrite dans [site/README.md](site/README.md).
 
 ## Play Store
 
