@@ -1,0 +1,10 @@
+# Un seul nginx pour plusieurs petits sites, un sous-domaine chacun.
+services:
+  sites:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      - "${SITES_PORT:-8080}:80"
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro
+      - ./public:/srv/sites/glycemie-nuit:ro

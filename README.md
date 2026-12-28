@@ -50,6 +50,10 @@ Pour publier une version, augmenter `versionCode` et `versionName` dans `app/bui
 
 L'APK est testé, signé et joint à la release. Le fichier AAB à envoyer dans la Play Console n'y est pas : il se télécharge pendant 90 jours depuis l'exécution « Release » de l'onglet Actions, partie « Artifacts », `play-store`. Il faut pour cela deux secrets dans Settings > Secrets and variables > Actions : `KEYSTORE_BASE64` (le fichier de clé en base64) et `KEYSTORE_PASSWORD`.
 
+## Site de présentation
+
+La page de https://glycemie-nuit.enneite.fr et sa configuration nginx sont dans `site/`, avec la marche à suivre dans `site/README.md`.
+
 ## Play Store
 
 Les textes et les images de la fiche sont dans `play-store/`. La politique de confidentialité est dans `docs/index.html`, publiée par GitHub Pages sur https://enneite-fr.github.io/glycemie-nuit/. Les captures d'écran sont dessinées par `StoreScreenshotsTest` dans `app/build/popups/store-*.png`.
