@@ -44,4 +44,4 @@
 
 ## 2.1
 
-- Première version reconstituée à partir de l'APK 2.0, avec des popups sur fond noir.
+- Popups sur fond noir.
