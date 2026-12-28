@@ -29,6 +29,7 @@
 <header class="bande">
   <a class="marque" href="/"><img src="/icone.svg" alt="" width="36" height="36">Glycémie Nuit</a>
   <nav aria-label="Navigation">
+    <a href="#widgets">Widgets</a>
     <a href="#reglages">Réglages</a>
     <a href="#compatibilite">Compatibilité</a>
     <a href="https://github.com/Enneite-fr/glycemie-nuit">GitHub</a>
@@ -39,7 +40,7 @@
 <section class="accueil">
   <div class="texte">
     <h1>Votre glycémie, lisible dans le noir</h1>
-    <p>Posez votre téléphone Android sur la table de nuit : la valeur, la tendance et l'heure se lisent d'un coup d'œil, sans éblouir.</p>
+    <p>Posez votre téléphone Android sur la table de nuit : la valeur, la tendance et l'heure se lisent d'un coup d'œil, sans éblouir. Un widget les affiche aussi sur votre écran d'accueil.</p>
     <p class="boutons">
       <a class="bouton" href="https://play.google.com/store/apps/details?id=fr.glycemie.nuit">Voir sur Google Play</a>
       <a class="bouton second" href="https://github.com/Enneite-fr/glycemie-nuit">Code sur GitHub</a>
@@ -112,16 +113,41 @@
   <figure><img src="/reglages.webp" width="1200" height="592" loading="lazy" alt="Écran des paramètres : aperçu à gauche, réglages de la police, de la taille, de la couleur, de l'unité et de la flèche à droite."><figcaption>Les réglages, avec leur aperçu en direct</figcaption></figure>
 </section>
 
-<section class="bande widgets">
-  <div class="fond">
-    <div class="widget"><p>117<svg class="monte" aria-label="en hausse" role="img"><use href="#fleche"/></svg></p><time>22:58</time></div>
-    <div class="widget ancien"><p><s>117</s></p><time>22:47</time></div>
+<section class="bande widgets" id="widgets">
+  <h2>En widget, sans ouvrir l'application</h2>
+  <p class="intro">La dernière glycémie, sa tendance et l'heure de la mesure restent visibles sur votre téléphone, de jour comme de nuit.</p>
+  <div class="deux">
+    <div>
+      <div class="fond accueil-tel">
+        <div class="widget"><p>117<svg aria-label="stable" role="img"><use href="#fleche"/></svg></p><time>22:59</time></div>
+        <div class="widget clair"><p>117<svg class="monte" aria-label="en hausse" role="img"><use href="#fleche"/></svg></p><time>22:59</time></div>
+        <div class="widget bas"><p>64<svg class="descend" aria-label="en baisse" role="img"><use href="#fleche"/></svg></p><time>22:59</time></div>
+        <div class="widget ancien"><p><s>117</s></p><time>22:47</time></div>
+      </div>
+      <h3>Sur l'écran d'accueil</h3>
+      <ul>
+        <li>Couleur du fond et transparence au choix</li>
+        <li>Couleur du texte, avec ou sans vos couleurs de seuil</li>
+        <li>Flèche de tendance et heure, à afficher ou à masquer</li>
+        <li>Valeur barrée quand elle a plus de 10 minutes : ne vous y fiez pas</li>
+      </ul>
+    </div>
+    <div>
+      <div class="fond verrou">
+        <time class="horloge">22:59</time>
+        <div class="widget"><p>117<svg aria-label="stable" role="img"><use href="#fleche"/></svg></p><time>22:59</time></div>
+      </div>
+      <h3>Sur l'écran de verrouillage des Samsung récents</h3>
+      <ul>
+        <li>Visible aussi sur l'Always On Display</li>
+        <li>Deux tailles : 1×1 et 2×1</li>
+        <li>Couleur imposée par Samsung, celle de l'horloge</li>
+        <li>Vérifié sur un Galaxy S25 Ultra ; Samsung ne documente pas cette possibilité</li>
+        <li>Votre glycémie s'y lit sans déverrouiller le téléphone</li>
+      </ul>
+    </div>
   </div>
-  <div>
-    <h2>Aussi en widget, de jour comme de nuit</h2>
-    <p>Ajoutez la glycémie à votre écran d'accueil, avec la couleur et la transparence de votre choix. Une valeur de plus de 10 minutes est barrée.</p>
-    <p>Sur les Samsung récents, le widget peut aussi aller sur l'écran de verrouillage et l'Always On Display. Samsung ne documente pas cette possibilité : elle a été vérifiée sur un Galaxy S25 Ultra.</p>
-  </div>
+  <p><strong>Pour l'ajouter :</strong> faites un appui long sur l'écran d'accueil ou de verrouillage, touchez Widgets, puis Glycémie Nuit.</p>
 </section>
 
 <section class="bande sources" id="compatibilite">
