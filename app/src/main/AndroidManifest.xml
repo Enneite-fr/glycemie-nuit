@@ -32,7 +32,7 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="false"
-            android:label="Paramètres">
+            android:label="@string/settings">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
             </intent-filter>

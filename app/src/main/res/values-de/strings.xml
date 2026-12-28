@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Écran de nuit et widgets -->
+    <string name="waiting">Warten</string>
+    <string name="reading_low">TIEF</string>
+    <string name="reading_high">HOCH</string>
+    <string name="waiting_for">Warten auf %s…</string>
+    <string name="minutes_ago">vor %d Min.</string>
+    <string name="unchanged_for">unverändert seit %d Min.</string>
+    <string name="touch_to_allow">Bildschirm berühren, um das Lesen von %s zu erlauben</string>
+    <string name="glucose_waiting">Warten auf Glukosewert</string>
+    <string name="glucose_at">Glukose %1$s um %2$s</string>
+    <string name="glucose_old">Glukose %1$s, alter Wert von %2$s</string>
+    <string name="widget_description">Letzter Glukosewert mit Trend und Uhrzeit der Messung</string>
+
+    <!-- Boutons -->
+    <string name="settings">Einstellungen</string>
+    <string name="back">Zurück</string>
+    <string name="close">Schließen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="ok">OK</string>
+
+    <!-- Paramètres -->
+    <string-array name="tabs">
+        <item>Glukose</item>
+        <item>Grenzen</item>
+        <item>Uhr</item>
+        <item>Display</item>
+        <item>Widget</item>
+        <item>Quelle</item>
+    </string-array>
+    <string name="font">Schriftart</string>
+    <string-array name="fonts">
+        <item>Sehr dünn</item>
+        <item>Dünn</item>
+        <item>Normal</item>
+        <item>Fett</item>
+        <item>Sehr fett</item>
+        <item>Schmal</item>
+        <item>Mit Serifen</item>
+        <item>Schreibmaschine</item>
+        <item>Handschrift</item>
+    </string-array>
+    <string name="size">Größe</string>
+    <string name="color">Farbe</string>
+    <string name="unit">Einheit</string>
+    <string-array name="units">
+        <item>Wie die Quelle</item>
+        <item>mg/dL</item>
+        <item>mmol/L</item>
+    </string-array>
+    <string name="trend_arrow">Trendpfeil</string>
+    <string name="slider_value">%1$s: %2$d %%</string>
+    <string name="decrease">Verringern: %s</string>
+    <string name="increase">Erhöhen: %s</string>
+    <string name="color_value">Farbe %s</string>
+    <string name="color_picker">Farbauswahl</string>
+    <string name="low_threshold">Untere Grenze</string>
+    <string name="low_meaning">Unter %s</string>
+    <string name="low_color">Farbe bei Unterzucker</string>
+    <string name="high_threshold">Obere Grenze</string>
+    <string name="high_meaning">Über %s</string>
+    <string name="high_color">Farbe bei Überzucker</string>
+    <string name="thresholds_note">Diese Grenzen ändern nur die Farbe. Glycémie Nuit gibt keinen Ton ab: Die Alarme der ursprünglichen App eingeschaltet lassen.</string>
+    <string name="show_clock">Uhrzeit anzeigen</string>
+    <string name="night_brightness">Helligkeit bei Nacht</string>
+    <string name="black_screen">Automatisch schwarzer Bildschirm</string>
+    <string-array name="delays">
+        <item>Nie</item>
+        <item>15 Sekunden</item>
+        <item>30 Sekunden</item>
+        <item>1 Minute</item>
+        <item>5 Minuten</item>
+        <item>15 Minuten</item>
+        <item>30 Minuten</item>
+    </string-array>
+    <string name="never">Nie</string>
+    <string name="after_delay">Nach %s ohne Berührung</string>
+    <string name="screen_note">Schwarzer Bildschirm: Alle Pixel gehen aus, eine Berührung schaltet die Anzeige wieder ein. Zweimal kurz tippen macht den Bildschirm sofort schwarz. Der Glukosewert ist dann nicht mehr sichtbar, auch nicht bei Unterzucker.\n\nZum Schutz des OLED-Displays ist der Hintergrund vollkommen schwarz, die Anzeige verschiebt sich jede Minute und das Zahnrad verschwindet nach 15 Sekunden. Bildschirm berühren, um es wieder zu sehen.</string>
+    <string name="widget_background">Hintergrundfarbe</string>
+    <string name="widget_transparency">Transparenz des Hintergrunds</string>
+    <string name="widget_text_color">Textfarbe</string>
+    <string name="widget_alert_colors">Farben bei Unter- und Überzucker</string>
+    <string name="widget_time">Uhrzeit der Messung</string>
+    <string name="widget_add">Zum Startbildschirm hinzufügen</string>
+    <string name="widget_add_failed">Ihr Startbildschirm erlaubt das Hinzufügen von hier aus nicht. Den Startbildschirm gedrückt halten, dann Widgets, Glycémie Nuit wählen.</string>
+    <string name="widget_note">Auf dem Startbildschirm: gedrückt halten, Widgets, Glycémie Nuit.\n\nAuf dem Sperrbildschirm und AOD eines neueren Samsung: Sperrbildschirm gedrückt halten, Widgets, Glycémie Nuit. Samsung gibt dort die Farbe der Uhr vor, ohne Hintergrund. Der Glukosewert ist dort ohne Entsperren sichtbar.\n\nEin durchgestrichener Wert ist älter als 10 Minuten: nicht darauf verlassen.</string>
+
+    <!-- Source des données -->
+    <string name="source_application">App</string>
+    <string name="source_choose">Datenquelle</string>
+    <string name="source_other">Andere App</string>
+    <string name="source_setup">So wird sie eingerichtet</string>
+    <string name="notification_access">Benachrichtigungszugriff</string>
+    <string name="allowed">Erlaubt</string>
+    <string name="not_allowed">Nicht erlaubt: zum Aktivieren berühren</string>
+    <string name="allow_notifications">Benachrichtigungen erlauben</string>
+    <string name="help_camaps">Wird aus der dauerhaften Benachrichtigung von CamAPS FX gelesen. Liefert CamAPS seit 15 Minuten nichts mehr, übernimmt xDrip+, sofern eingerichtet.</string>
+    <string name="help_dexcom">G6, G7, ONE, ONE+ und Stelo. Wird aus der Benachrichtigung der Dexcom-App gelesen, die in Android eingeschaltet bleiben muss.</string>
+    <string name="help_juggluco">In den Einstellungen von Juggluco beim Datenaustausch die Glucodata-Übertragung (Broadcast) einschalten und Glycémie Nuit auswählen.</string>
+    <string name="help_libre">Die App von Abbott teilt ihre Glukosewerte nicht mit anderen Apps. Dafür ist eine dieser beiden Apps nötig:\n\n• GlucoDataHandler, das LibreLinkUp folgt: in den Einstellungen die Weitergabe der Glukosewerte per Glucodata-Broadcast einschalten und Glycémie Nuit auswählen.\n\n• Juggluco, das den Sensor direkt liest: in den Einstellungen beim Datenaustausch die Glucodata-Übertragung (Broadcast) einschalten und Glycémie Nuit auswählen.</string>
+    <string name="help_xdrip">In xDrip+: Einstellungen, Inter-app settings, „Broadcast locally“ und „Compatible Broadcast“ einschalten. Unter „Identify receiver“ fr.glycemie.nuit hinzufügen.</string>
+    <string name="help_other">Wird aus der Benachrichtigung der gewählten App gelesen, wenn der Glukosewert dort allein steht (zum Beispiel Eversense, Guardian oder AiDEX). Prüfen, ob der angezeigte Wert stimmt.</string>
+
+    <!-- Accès aux notifications -->
+    <string name="access_disclosure">Glycémie Nuit liest die Benachrichtigungen von %s, um daraus den Glukosewert und seinen Trend zu entnehmen und groß anzuzeigen, auch wenn die App geschlossen ist oder nicht verwendet wird.\n\nAndroid gibt Zugriff auf alle Benachrichtigungen: Die der anderen Apps werden ignoriert und nicht gespeichert.\n\nDer Glukosewert bleibt auf diesem Telefon. Er wird weder gesendet noch geteilt: Die App hat keinen Internetzugriff.</string>
+    <string name="access_steps">1. „Erlauben“, dann Glycémie Nuit einschalten.\n\n2. Wenn der Schalter ausgegraut ist oder abgelehnt wird: hierher zurückkehren, „App-Info“, Menü ⋮ oben rechts, „Eingeschränkte Einstellungen zulassen“, dann Schritt 1 wiederholen.</string>
+    <string name="accept">Akzeptieren</string>
+    <string name="decline">Ablehnen</string>
+    <string name="allow">Erlauben</string>
+    <string name="app_info">App-Info</string>
+    <string name="open_settings_failed">Die Android-Einstellungen bitte selbst öffnen</string>
+
+    <!-- Textes légaux -->
+    <string name="about_title">Über die App</string>
+    <string name="about">Glycémie Nuit zeigt für die Nacht den Glukosewert, den eine andere App liefert, in großer Schrift an.\n\nDie App ist kein Medizinprodukt: Sie dient nicht dazu, Krankheiten zu diagnostizieren, zu behandeln, zu heilen oder ihnen vorzubeugen. Sie gibt keinen Ton ab, und der angezeigte Wert kann verspätet oder falsch sein oder fehlen. Verlassen Sie sich bei jeder Therapieentscheidung auf die ursprüngliche App, ihre Alarme und den Rat einer medizinischen Fachkraft.\n\nGlycémie Nuit ist unabhängig: Die App wird von den Herstellern der genannten Apps und Sensoren weder herausgegeben noch empfohlen.</string>
+    <string name="privacy_title">Datenschutz</string>
+    <string name="privacy_policy">Datenschutzerklärung</string>
+    <string name="privacy">Gelesene Daten: der Glukosewert, sein Trend und die Uhrzeit der Messung, aus den Benachrichtigungen der als Quelle gewählten App oder aus den Nachrichten, die Juggluco, GlucoDataHandler oder xDrip+ an Glycémie Nuit senden. Benachrichtigungen anderer Apps werden ignoriert und nicht gespeichert. Die Liste der installierten Apps dient nur zur Auswahl einer „anderen App“; nur diese Auswahl wird gespeichert.\n\nVerwendung: Anzeige des Glukosewerts, seines Trends und der zugehörigen Farbe in der App und in den Widgets, die Sie hinzufügen. Nichts anderes. Ein Widget auf dem Sperrbildschirm ist ohne Entsperren des Telefons sichtbar.\n\nWeitergabe: keine. Die App hat keinen Internetzugriff, enthält weder Werbung noch Nutzungsanalyse und sendet niemandem etwas, auch nicht ihrem Herausgeber.\n\nAufbewahrung: Die letzte Messung, ein kurzer Verlauf zur Berechnung des Trends und die Einstellungen liegen im privaten Speicher der App auf dem Telefon. Sie werden nicht online gesichert.\n\nLöschung: Ein Wechsel der Quelle löscht die Messwerte. Das Löschen der App-Daten in den Android-Einstellungen oder die Deinstallation der App löscht alles.\n\nZugriff entziehen: Android-Einstellungen, Benachrichtigungszugriff, Glycémie Nuit ausschalten.\n\nKontakt: Die Adresse des Herausgebers steht auf der Seite der App im Play Store.</string>
+</resources>

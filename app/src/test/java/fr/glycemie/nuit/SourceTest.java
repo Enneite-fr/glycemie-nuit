@@ -122,12 +122,12 @@ public class SourceTest {
         glucodata(117, 6.5f, -1.5f, now);
         Reading reading = GlucoseStore.load(context);
         assertEquals(Trend.DOWN_45, reading.trend);
-        assertEquals("6,5", GlucoseFormat.format(reading, Settings.UNIT_AUTO));
-        assertEquals("117", GlucoseFormat.format(reading, Settings.UNIT_MGDL));
+        assertEquals("6,5", GlucoseFormat.format(context, reading, Settings.UNIT_AUTO));
+        assertEquals("117", GlucoseFormat.format(context, reading, Settings.UNIT_MGDL));
         use(Source.XDRIP);
         xdrip(180);
         assertEquals((Integer) 180, shown());
-        assertEquals("10,0", GlucoseFormat.format(GlucoseStore.load(context), Settings.UNIT_MMOL));
+        assertEquals("10,0", GlucoseFormat.format(context, GlucoseStore.load(context), Settings.UNIT_MMOL));
         use(Source.CAMAPS);
         xdrip(181);
         assertEquals("xDrip+ reste le secours de CamAPS", (Integer) 181, shown());

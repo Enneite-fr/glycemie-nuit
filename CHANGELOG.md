@@ -1,5 +1,11 @@
 # Versions
 
+## 2.8
+
+- Application traduite en anglais, allemand, espagnol, italien, portugais et néerlandais, en plus du français. La langue suit celle du téléphone ; l'anglais sert pour toutes les autres.
+- Sur Android 13 et plus, la langue de l'application peut aussi être choisie seule dans les paramètres Android.
+- Le séparateur des valeurs en mmol/L, point ou virgule, suit la langue.
+
 ## 2.7
 
 - Widget pour l'écran d'accueil : glycémie, flèche de tendance et heure de la mesure, avec couleur et transparence du fond, couleur du texte et flèche au choix (onglet « Widget »).

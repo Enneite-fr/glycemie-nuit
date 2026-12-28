@@ -22,6 +22,10 @@ Application Android qui affiche en grand, sur fond noir, la glycémie d'une autr
 
 L'application FreeStyle Libre d'Abbott ne partage pas sa glycémie : passer par Juggluco (lecture directe du capteur) ou GlucoDataHandler (LibreLinkUp).
 
+## Langues
+
+Les textes sont dans `app/src/main/res/values-*/strings.xml` : français, allemand, espagnol, italien, portugais, néerlandais, et anglais dans `values/`, utilisé pour toutes les autres langues. Pour en ajouter une, copier `values/strings.xml` dans un dossier `values-xx` et le traduire, sans les noms marqués `translatable="false"`. La compilation échoue s'il manque un texte.
+
 ## Origine du code
 
 Le code a été reconstitué à partir de l'APK 2.0 (décompilation), les sources d'origine n'étant pas disponibles. Des noms de variables et des commentaires d'origine sont donc perdus.

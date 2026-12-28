@@ -98,14 +98,14 @@ public class GlucoseWidget extends AppWidgetProvider {
     /** Textes communs aux deux widgets. Barrée et sans flèche : la valeur est trop ancienne pour s'y fier. */
     static void fill(Context context, RemoteViews views, Settings settings, Reading reading, boolean stale, boolean arrow) {
         SpannableStringBuilder value = new SpannableStringBuilder();
-        String time = "En attente";
-        String description = "Glycémie en attente";
+        String time = context.getString(R.string.waiting);
+        String description = context.getString(R.string.glucose_waiting);
         if (reading == null) {
             value.append("– – –");
         } else {
-            String number = GlucoseFormat.format(reading, settings.unit());
+            String number = GlucoseFormat.format(context, reading, settings.unit());
             time = new SimpleDateFormat("HH:mm", Locale.FRANCE).format(new Date(reading.time));
-            description = "Glycémie " + number + (stale ? ", valeur ancienne de " : " à ") + time;
+            description = context.getString(stale ? R.string.glucose_old : R.string.glucose_at, number, time);
             value.append(number);
             value.setSpan(new TypefaceSpan(settings.fontFamily()), 0, value.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             if (stale) {

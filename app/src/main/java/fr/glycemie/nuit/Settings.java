@@ -22,16 +22,15 @@ public final class Settings {
             0xFF000000, 0xFF303030, 0xFF8A8A8A, 0xFFFFFFFF, 0xFFFFE0B2, 0xFFFFAB40,
             0xFFFF5252, 0xFFF48FB1, 0xFFCE93D8, 0xFF1565C0, 0xFF64B5F6, 0xFF81C784};
 
+    /** En secondes, dans l'ordre de R.array.delays. */
     static final int[] BLACK_AFTER = {0, 15, 30, 60, 300, 900, 1800};
-    static final String[] BLACK_AFTER_NAMES = {"Jamais", "15 secondes", "30 secondes", "1 minute", "5 minutes", "15 minutes", "30 minutes"};
 
     static final int LOW_MIN = 50;
     static final int LOW_MAX = 119;
     static final int HIGH_MIN = 120;
     static final int HIGH_MAX = 400;
 
-    /** Polices fournies par Android, sans fichier à embarquer. */
-    static final String[] FONT_NAMES = {"Très fine", "Fine", "Normale", "Épaisse", "Très épaisse", "Étroite", "Avec empattements", "Machine à écrire", "Manuscrite"};
+    /** Polices fournies par Android, sans fichier à embarquer, dans l'ordre de R.array.fonts. */
     private static final String[] FONTS = {"sans-serif-thin", "sans-serif-light", "sans-serif", "sans-serif-medium", "sans-serif-black", "sans-serif-condensed", "serif", "monospace", "cursive"};
 
     private final SharedPreferences prefs;
@@ -57,7 +56,8 @@ public final class Settings {
     /** Nom à afficher pour la source, celui de l'application choisie si c'est « Autre application ». */
     public String sourceLabel() {
         Source source = source();
-        return source == Source.OTHER ? prefs.getString("otherLabel", source.label) : source.label;
+        String label = context.getString(source.label);
+        return source == Source.OTHER ? prefs.getString("otherLabel", label) : label;
     }
 
     /** Change de source et oublie la glycémie de l'ancienne, pour ne jamais les mélanger. */
